@@ -1,0 +1,25 @@
+{
+  "name": "dancehub",
+  "version": "0.1.0",
+  "description": "DanceHub – уеб приложение за управление на танцово студио (дипломен проект)",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node src/db/init.js",
+    "db:reset": "node src/db/init.js --reset",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "author": "Hristofor Georgiev",
+  "license": "MIT",
+  "dependencies": {
+    "better-sqlite3": "^13.0.3",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3"
+  }
+}
