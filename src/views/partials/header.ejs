@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | DanceHub</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav">
+      <a href="/" class="logo">Dance<span>Hub</span></a>
+      <button class="nav-toggle" aria-label="Меню" aria-expanded="false">☰</button>
+      <nav>
+        <ul class="nav-links">
+          <% const links = [['/', 'Начало'], ['/styles', 'Стилове'], ['/classes', 'Курсове'], ['/instructors', 'Инструктори'], ['/schedule', 'Разписание']]; %>
+          <% links.forEach(([href, label]) => { %>
+            <li><a href="<%= href %>" class="<%= currentPath === href ? 'active' : '' %>"><%= label %></a></li>
+          <% }) %>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main class="container">

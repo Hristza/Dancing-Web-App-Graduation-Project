@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<h1>Разписание</h1>
+<p class="muted">Онлайн записването ще бъде достъпно след въвеждане на регистрация и вход.</p>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Дата</th><th>Час</th><th>Курс</th><th>Зала</th><th>Свободни места</th></tr>
+    </thead>
+    <tbody>
+      <% sessions.forEach((s) => { %>
+        <tr>
+          <td><%= s.starts_at.slice(0, 10) %></td>
+          <td><%= s.starts_at.slice(11, 16) %> – <%= s.ends_at.slice(11, 16) %></td>
+          <td><%= s.title %></td>
+          <td><%= s.hall_name %></td>
+          <td><%= s.max_participants - s.booked %> / <%= s.max_participants %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

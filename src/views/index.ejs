@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<section class="hero">
+  <h1>Танцувай с DanceHub</h1>
+  <p>Открий танцовия стил, който ти подхожда, разгледай курсовете и се запиши онлайн за занимание.</p>
+  <a href="/schedule" class="btn">Виж разписанието</a>
+</section>
+
+<section class="stats">
+  <div class="stat"><strong><%= stats.styles %></strong><span>танцови стила</span></div>
+  <div class="stat"><strong><%= stats.classes %></strong><span>активни курса</span></div>
+  <div class="stat"><strong><%= stats.instructors %></strong><span>инструктори</span></div>
+</section>
+
+<section>
+  <h2>Танцови стилове</h2>
+  <div class="grid">
+    <% styles.forEach((s) => { %>
+      <article class="card">
+        <h3><%= s.name %></h3>
+        <p><%= s.description %></p>
+        <a href="/classes?style=<%= s.id %>">Курсове →</a>
+      </article>
+    <% }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>

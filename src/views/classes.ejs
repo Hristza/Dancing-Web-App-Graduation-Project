@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+<h1>Курсове</h1>
+<form method="get" action="/classes" class="filter">
+  <label for="style">Стил:</label>
+  <select name="style" id="style" onchange="this.form.submit()">
+    <option value="">Всички</option>
+    <% styles.forEach((s) => { %>
+      <option value="<%= s.id %>" <%= styleId === s.id ? 'selected' : '' %>><%= s.name %></option>
+    <% }) %>
+  </select>
+  <noscript><button type="submit" class="btn">Филтрирай</button></noscript>
+</form>
+
+<% if (classes.length === 0) { %>
+  <p class="muted">Няма курсове по зададения критерий.</p>
+<% } %>
+<div class="grid">
+  <% classes.forEach((c) => { %>
+    <article class="card">
+      <span class="tag"><%= c.style_name %></span>
+      <h3><%= c.title %></h3>
+      <p><%= c.description %></p>
+      <ul class="meta">
+        <li>Инструктор: <%= c.instructor_name %></li>
+        <li>Ниво: <%= LEVELS[c.level] %></li>
+        <li>Места: <%= c.max_participants %></li>
+        <li>Цена: <%= c.price_per_visit.toFixed(2) %> € / посещение</li>
+      </ul>
+    </article>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

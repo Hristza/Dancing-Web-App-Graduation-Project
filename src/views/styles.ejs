@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<h1>Танцови стилове</h1>
+<div class="grid">
+  <% styles.forEach((s) => { %>
+    <article class="card">
+      <h3><%= s.name %></h3>
+      <p><%= s.description %></p>
+      <p class="muted">Активни курсове: <%= s.class_count %></p>
+      <a href="/classes?style=<%= s.id %>">Разгледай курсовете →</a>
+    </article>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

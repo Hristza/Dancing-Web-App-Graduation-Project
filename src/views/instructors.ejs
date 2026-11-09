@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+<h1>Инструктори</h1>
+<div class="grid">
+  <% instructors.forEach((i) => { %>
+    <article class="card">
+      <h3><%= i.name %></h3>
+      <p><%= i.bio %></p>
+      <ul class="meta">
+        <li>Опит: <%= i.experience_years %> г.</li>
+        <li>Стилове: <%= i.styles || '—' %></li>
+      </ul>
+    </article>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>
