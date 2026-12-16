@@ -1,0 +1,208 @@
+@model CourseDetailsViewModel
+@{
+    var c = Model.Course;
+    ViewData["Title"] = c.Title;
+    var barClass = c.IsFull ? "is-full" : c.OccupancyPercent >= 75 ? "is-high" : "";
+    var returnUrl = Url.Action("Details", new { id = c.Id });
+}
+
+@section Banner {
+    <section class="page-banner">
+        <div class="container">
+            <nav aria-label="Навигация">
+                <ol class="breadcrumb mb-3">
+                    <li class="breadcrumb-item"><a asp-action="Index">Курсове</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index" asp-route-StyleId="@c.StyleId">@c.StyleName</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">@c.Title</li>
+                </ol>
+            </nav>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                <span class="badge rounded-pill text-bg-light"><i class="bi @Display.StyleIcon(c.StyleName) me-1" aria-hidden="true"></i>@c.StyleName</span>
+                <span class="badge rounded-pill text-bg-light">@Display.Level(c.Level)</span>
+            </div>
+            <h1 class="mb-2">@c.Title</h1>
+            <p class="mb-0"><i class="bi bi-buildings me-1" aria-hidden="true"></i><a class="text-white fw-semibold" asp-controller="Schools" asp-action="Details" asp-route-id="@c.SchoolId">@c.SchoolName</a> · @c.City</p>
+        </div>
+    </section>
+}
+
+<div class="container mt-4 pt-3">
+    @if (!c.IsActive)
+    {
+        <div class="alert alert-warning d-flex gap-2 align-items-center"><i class="bi bi-eye-slash fs-5" aria-hidden="true"></i>Курсът е неактивен: не се показва в каталога и не приема заявки.</div>
+    }
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card p-4 mb-4">
+                <h2 class="h5">За курса</h2>
+                <p class="mb-0 pre-line">@c.Description</p>
+            </div>
+
+            <div class="card p-4 mb-4">
+                <h2 class="h5 mb-3"><i class="bi bi-calendar-week me-2 text-primary" aria-hidden="true"></i>Седмичен график</h2>
+                @if (c.Sessions.Count == 0)
+                {
+                    <p class="text-muted mb-0">Графикът на курса все още не е публикуван.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead><tr><th scope="col">Ден</th><th scope="col">Час</th><th scope="col">Продължителност</th></tr></thead>
+                            <tbody>
+                                @foreach (var session in c.Sessions)
+                                {
+                                    var minutes = (int)(session.EndTime - session.StartTime).TotalMinutes;
+                                    <tr>
+                                        <td class="fw-semibold">@session.DayName</td>
+                                        <td class="text-nowrap">@session.Time</td>
+                                        <td class="text-muted text-nowrap">@minutes мин.</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card p-4 h-100">
+                        <h2 class="h6 text-uppercase text-muted mb-3">Инструктор</h2>
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            @if (!string.IsNullOrWhiteSpace(c.InstructorPhotoUrl))
+                            {
+                                <img src="@c.InstructorPhotoUrl" alt="@c.InstructorName" class="avatar avatar-lg object-fit-cover" loading="lazy" />
+                            }
+                            else
+                            {
+                                <span class="avatar avatar-lg" aria-hidden="true">@Display.Initials(c.InstructorName)</span>
+                            }
+                            <div class="fw-bold">@c.InstructorName</div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(c.InstructorBio))
+                        {
+                            <p class="text-muted small mb-0">@c.InstructorBio</p>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-4 h-100 @Display.StyleColorClass(c.StyleId)">
+                        <h2 class="h6 text-uppercase text-muted mb-3">Стил</h2>
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <span class="style-icon @Display.StyleColorClass(c.StyleId)"><i class="bi @Display.StyleIcon(c.StyleName)" aria-hidden="true"></i></span>
+                            <div class="fw-bold">@c.StyleName</div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(c.StyleDescription))
+                        {
+                            <p class="text-muted small mb-0">@c.StyleDescription</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="col-lg-4">
+            <div class="card p-4 mb-4 sticky-lg-top sticky-offset">
+                <div class="price fs-2 mb-1">@Display.Price(c.MonthlyPrice) <small>/ месец</small></div>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Заети места</span>
+                    <span class="fw-semibold">@c.ApprovedCount от @c.Capacity</span>
+                </div>
+                <div class="spots-bar @barClass mb-2" role="progressbar" aria-label="Заетост на групата"
+                     aria-valuenow="@c.OccupancyPercent" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width: @(c.OccupancyPercent)%"></span>
+                </div>
+                <div class="small mb-4 @(c.IsFull ? "text-danger fw-semibold" : "text-success fw-semibold")">
+                    @(c.IsFull ? "Групата е запълнена" : Display.Plural(c.FreeSpots, "свободно място", "свободни места"))
+                </div>
+
+                @if (!Model.IsSignedIn)
+                {
+                    <a class="btn btn-gradient btn-lg w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl">Влезте, за да се запишете</a>
+                    <p class="small text-muted text-center mt-2 mb-0">Нямате профил? <a asp-controller="Account" asp-action="Register" asp-route-returnUrl="@returnUrl">Регистрация</a></p>
+                }
+                else if (!Model.IsStudent)
+                {
+                    <div class="alert alert-info small mb-0">Записването е достъпно за профили с роля „Курсист“.</div>
+                }
+                else if (Model.MyStatus is EnrollmentStatus.Approved or EnrollmentStatus.Pending)
+                {
+                    var approved = Model.MyStatus == EnrollmentStatus.Approved;
+                    <div class="alert @(approved ? "alert-success" : "alert-warning") d-flex gap-2 align-items-center">
+                        <i class="bi @Display.StatusIcon(Model.MyStatus.Value) fs-5" aria-hidden="true"></i>
+                        <div>@(approved ? "Записани сте в този курс." : "Заявката ви чака одобрение от школата.")</div>
+                    </div>
+                    <form asp-action="Cancel" asp-route-id="@c.Id" method="post"
+                          data-confirm="@(approved ? "Сигурни ли сте, че искате да се отпишете от курса?" : "Да оттеглим ли заявката?")">
+                        <button type="submit" class="btn btn-outline-danger w-100">@(approved ? "Отпиши ме" : "Оттегли заявката")</button>
+                    </form>
+                    <a class="btn btn-link w-100 mt-1" asp-controller="MyCourses" asp-action="Index">Към „Моите курсове“</a>
+                }
+                else if (!c.IsActive)
+                {
+                    <button class="btn btn-secondary w-100" disabled>Курсът не приема заявки</button>
+                }
+                else if (c.IsFull)
+                {
+                    <button class="btn btn-secondary w-100" disabled>Няма свободни места</button>
+                }
+                else
+                {
+                    @if (Model.MyStatus == EnrollmentStatus.Rejected)
+                    {
+                        <p class="small text-muted">Предишната ви заявка е отказана. Можете да подадете нова.</p>
+                    }
+                    <form asp-action="Enroll" asp-route-id="@c.Id" method="post">
+                        <label for="message" class="form-label">Съобщение към школата <span class="text-muted fw-normal">(по желание)</span></label>
+                        <textarea id="message" name="message" class="form-control mb-1" rows="3" maxlength="500"
+                                  placeholder="Напр. имам опит от 1 година" data-maxlength-counter="#message-counter"></textarea>
+                        <div id="message-counter" class="form-text mb-3 text-end"></div>
+                        <button type="submit" class="btn btn-gradient btn-lg w-100"><i class="bi bi-send me-2" aria-hidden="true"></i>Запиши ме</button>
+                    </form>
+                }
+
+                @if (Model.CanManage)
+                {
+                    <hr />
+                    <div class="small text-muted mb-2">Управление на курса</div>
+                    <div class="d-grid gap-2">
+                        <a class="btn btn-soft btn-sm" asp-area="Manage" asp-controller="Courses" asp-action="Edit" asp-route-id="@c.Id"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Редактирай</a>
+                        <a class="btn btn-soft btn-sm" asp-area="Manage" asp-controller="Courses" asp-action="Students" asp-route-id="@c.Id"><i class="bi bi-people me-1" aria-hidden="true"></i>Курсисти и заявки (@c.PendingCount чакащи)</a>
+                    </div>
+                }
+            </div>
+
+            <div class="card p-4">
+                <h2 class="h6 text-uppercase text-muted mb-3">Контакти на школата</h2>
+                <ul class="list-unstyled small mb-0">
+                    <li class="mb-2"><i class="bi bi-geo-alt me-2 text-primary" aria-hidden="true"></i>@c.City, @c.SchoolAddress</li>
+                    @if (!string.IsNullOrWhiteSpace(c.SchoolPhone))
+                    {
+                        <li class="mb-2"><i class="bi bi-telephone me-2 text-primary" aria-hidden="true"></i><a href="tel:@c.SchoolPhone.Replace(" ", "")">@c.SchoolPhone</a></li>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(c.SchoolEmail))
+                    {
+                        <li><i class="bi bi-envelope me-2 text-primary" aria-hidden="true"></i><a href="mailto:@c.SchoolEmail">@c.SchoolEmail</a></li>
+                    }
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    @if (Model.Related.Count > 0)
+    {
+        <section class="my-5">
+            <div class="section-title">
+                <h2 class="h4">Още курсове по @c.StyleName</h2>
+                <a asp-action="Index" asp-route-StyleId="@c.StyleId" class="fw-semibold">Всички <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                @foreach (var course in Model.Related)
+                {
+                    <div class="col"><partial name="_CourseCard" model="course" /></div>
+                }
+            </div>
+        </section>
+    }
+</div>

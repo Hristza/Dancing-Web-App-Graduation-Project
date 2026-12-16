@@ -1,9 +1,168 @@
-﻿@{
-    ViewData["Title"] = "Начало";
+@model DancingWebApp.Models.Home.HomeViewModel
+@{
+    ViewData["Title"] = "Намерете своя танц";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Школи по танци</h1>
-    <p class="lead">Намери школа, избери курс и се запиши онлайн.</p>
-    <p class="text-muted">Приложението е в процес на разработка. Каталогът на школите и курсовете предстои.</p>
+@section Banner {
+    <section class="hero">
+        <div class="container position-relative">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="badge rounded-pill text-bg-light text-primary mb-3 px-3 py-2"><i class="bi bi-stars me-1" aria-hidden="true"></i>Всички школи по танци на едно място</span>
+                    <h1 class="mb-3">Открийте своя ритъм.<br />Запишете се за курс по танци онлайн.</h1>
+                    <p class="lead mb-4">Сравнете школи, стилове, графици и цени, изберете група за своето ниво и изпратете заявка за записване с няколко клика.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-light btn-lg text-primary" asp-controller="Courses" asp-action="Index"><i class="bi bi-search me-2" aria-hidden="true"></i>Разгледай курсовете</a>
+                        @if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <a class="btn btn-outline-light btn-lg" asp-controller="Account" asp-action="Register">Създай профил</a>
+                        }
+                    </div>
+                </div>
+                <div class="col-lg-4 d-none d-lg-block text-center">
+                    <div class="hero-art"><i class="bi bi-music-note-beamed" aria-hidden="true"></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+}
+
+<div class="container">
+    <form class="search-panel" asp-controller="Courses" asp-action="Index" method="get" role="search" aria-label="Търсене на курсове">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="hero-search" class="form-label">Какво търсите?</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                    <input id="hero-search" name="Search" class="form-control" placeholder="Курс, школа или инструктор" maxlength="100" />
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="hero-style" class="form-label">Стил</label>
+                <select id="hero-style" name="StyleId" class="form-select">
+                    <option value="">Всички стилове</option>
+                    @foreach (var style in Model.Styles)
+                    {
+                        <option value="@style.Id">@style.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-md-3">
+                <label for="hero-city" class="form-label">Град</label>
+                <select id="hero-city" name="City" class="form-select">
+                    <option value="">Всички градове</option>
+                    @foreach (var city in Model.Cities)
+                    {
+                        <option value="@city">@city</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-gradient">Търси</button>
+            </div>
+        </div>
+    </form>
+
+    <section class="row row-cols-2 row-cols-md-4 g-3 my-4" aria-label="Платформата в числа">
+        <div class="col"><div class="card stat-tile"><div class="value text-gradient">@Model.Stats.SchoolCount</div><div class="label">школи</div></div></div>
+        <div class="col"><div class="card stat-tile"><div class="value text-gradient">@Model.Stats.CourseCount</div><div class="label">активни курса</div></div></div>
+        <div class="col"><div class="card stat-tile"><div class="value text-gradient">@Model.Stats.InstructorCount</div><div class="label">инструктори</div></div></div>
+        <div class="col"><div class="card stat-tile"><div class="value text-gradient">@Model.Stats.CityCount</div><div class="label">града</div></div></div>
+    </section>
+
+    <section class="my-5">
+        <div class="section-title">
+            <div>
+                <div class="eyebrow">Стилове</div>
+                <h2>Изберете стил</h2>
+            </div>
+            <a asp-controller="Styles" asp-action="Index" class="fw-semibold">Всички стилове <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+            @foreach (var style in Model.Styles)
+            {
+                <div class="col">
+                    <a class="style-tile h-100" asp-controller="Courses" asp-action="Index" asp-route-StyleId="@style.Id">
+                        <span class="style-icon @Display.StyleColorClass(style.Id)"><i class="bi @Display.StyleIcon(style.Name)" aria-hidden="true"></i></span>
+                        <span>
+                            <span class="d-block fw-bold">@style.Name</span>
+                            <span class="small text-muted">@Display.Plural(style.CourseCount, "курс", "курса")</span>
+                        </span>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="my-5">
+        <div class="section-title">
+            <div>
+                <div class="eyebrow">Свободни места</div>
+                <h2>Нови курсове</h2>
+            </div>
+            <a asp-controller="Courses" asp-action="Index" asp-route-OnlyAvailable="true" class="fw-semibold">Виж всички <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        @if (Model.FeaturedCourses.Count == 0)
+        {
+            <div class="card empty-state"><i class="bi bi-calendar-x" aria-hidden="true"></i>В момента няма курсове със свободни места.</div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                @foreach (var course in Model.FeaturedCourses)
+                {
+                    <div class="col"><partial name="_CourseCard" model="course" /></div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="my-5">
+        <div class="text-center mb-4">
+            <div class="eyebrow">Как работи</div>
+            <h2>Три стъпки до първата тренировка</h2>
+        </div>
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="card h-100 p-4">
+                    <div><span class="step-number">1</span></div>
+                    <h3 class="h5 mt-3">Намерете курс</h3>
+                    <p class="text-muted mb-0">Филтрирайте по стил, град, ниво, ден и цена и сравнете графиците на школите.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-4">
+                    <div><span class="step-number">2</span></div>
+                    <h3 class="h5 mt-3">Изпратете заявка</h3>
+                    <p class="text-muted mb-0">Регистрирайте се безплатно и се запишете в избраната група с едно натискане.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 p-4">
+                    <div><span class="step-number">3</span></div>
+                    <h3 class="h5 mt-3">Танцувайте</h3>
+                    <p class="text-muted mb-0">Школата одобрява заявката, а курсът се появява в личния ви седмичен график.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-band my-5">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <h2 class="h3 mb-2">Управлявате школа по танци?</h2>
+                <p class="mb-0 opacity-75">С DanceHub публикувате курсове и графици, управлявате инструкторите си и одобрявате заявките на курсистите от едно място.</p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                @if (User.IsInRole(AppRoles.SchoolManager) || User.IsInRole(AppRoles.Administrator))
+                {
+                    <a class="btn btn-light btn-lg text-primary" asp-area="Manage" asp-controller="Home" asp-action="Index">Към управлението</a>
+                }
+                else
+                {
+                    <a class="btn btn-light btn-lg text-primary" asp-controller="Schools" asp-action="Index">Разгледай школите</a>
+                }
+            </div>
+        </div>
+    </section>
 </div>

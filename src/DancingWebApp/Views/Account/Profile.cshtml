@@ -1,0 +1,74 @@
+@model DancingWebApp.Models.Account.ProfileViewModel
+@{
+    ViewData["Title"] = "Моят профил";
+}
+<div class="container">
+    <div class="page-header">
+        <div class="eyebrow">Профил</div>
+        <h1>Моят профил</h1>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card p-4 text-center">
+                <div class="d-flex justify-content-center mb-3"><span class="avatar avatar-lg">@Display.Initials($"{Model.FirstName} {Model.LastName}")</span></div>
+                <h2 class="h5 mb-1">@Model.FirstName @Model.LastName</h2>
+                <div class="text-muted small mb-3">@Model.Email</div>
+                <div class="d-flex flex-wrap justify-content-center gap-1 mb-3">
+                    @foreach (var role in Model.Roles)
+                    {
+                        <span class="badge text-bg-light border">@role</span>
+                    }
+                </div>
+                <ul class="list-unstyled text-start small mb-0">
+                    <li class="d-flex justify-content-between py-2 border-top"><span class="text-muted">Регистриран на</span><span>@Display.LocalDate(Model.RegisteredOn)</span></li>
+                    @if (User.IsInRole(AppRoles.Student))
+                    {
+                        <li class="d-flex justify-content-between py-2 border-top"><span class="text-muted">Активни записвания</span><a asp-controller="MyCourses" asp-action="Index">@Model.ActiveEnrollments</a></li>
+                    }
+                    @if (Model.ManagedSchools > 0)
+                    {
+                        <li class="d-flex justify-content-between py-2 border-top"><span class="text-muted">Управлявани школи</span><a asp-area="Manage" asp-controller="Schools" asp-action="Index">@Model.ManagedSchools</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="card p-4">
+                <h2 class="h5 mb-3">Лични данни</h2>
+                <form asp-action="Profile" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label asp-for="FirstName" class="form-label"></label>
+                            <input asp-for="FirstName" class="form-control" autocomplete="given-name" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="LastName" class="form-label"></label>
+                            <input asp-for="LastName" class="form-control" autocomplete="family-name" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="email-readonly" class="form-label">Имейл</label>
+                            <input id="email-readonly" class="form-control" value="@Model.Email" readonly disabled />
+                            <div class="form-text">Имейлът се използва за вход и не може да се променя.</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" autocomplete="tel" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button type="submit" class="btn btn-gradient"><i class="bi bi-check2 me-1" aria-hidden="true"></i>Запази</button>
+                        <a class="btn btn-soft" asp-action="ChangePassword"><i class="bi bi-key me-1" aria-hidden="true"></i>Смяна на парола</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
