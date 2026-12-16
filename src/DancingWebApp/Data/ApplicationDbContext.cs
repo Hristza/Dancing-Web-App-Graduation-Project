@@ -1,4 +1,4 @@
-﻿using DancingWebApp.Data.Entities;
+using DancingWebApp.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -21,10 +21,22 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         // Един курсист може да се запише в един курс само веднъж.
         builder.Entity<Enrollment>().HasKey(e => new { e.StudentId, e.CourseId });
+        // Бързо преброяване на одобрените курсисти в курс.
+        builder.Entity<Enrollment>().HasIndex(e => new { e.CourseId, e.Status });
 
         builder.Entity<Course>().Property(c => c.MonthlyPrice).HasPrecision(10, 2);
+        builder.Entity<Course>().ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Courses_Capacity", "Capacity >= 1 AND Capacity <= 200");
+            t.HasCheckConstraint("CK_Courses_MonthlyPrice", "MonthlyPrice >= 0");
+        });
+
+        // Занятието трябва да завършва след като е започнало.
+        builder.Entity<CourseSession>().ToTable(t =>
+            t.HasCheckConstraint("CK_CourseSessions_Time", "EndTime > StartTime"));
 
         builder.Entity<DanceStyle>().HasIndex(s => s.Name).IsUnique();
+        builder.Entity<DanceSchool>().HasIndex(s => s.City);
 
         // Изтриването на школа премахва инструкторите и курсовете ѝ.
         // Курсът НЕ се трие каскадно от инструктор или стил: SQL Server не позволява
@@ -37,6 +49,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         // Управител на школа не може да бъде изтрит, преди школата да се прехвърли.
         builder.Entity<DanceSchool>().HasOne(s => s.Manager).WithMany(u => u.ManagedSchools)
             .HasForeignKey(s => s.ManagerId).OnDelete(DeleteBehavior.Restrict);
+
+        // SQLite (използва се за тестове и демонстрация без SQL Server) не може да сортира
+        // и сравнява decimal в заявките, затова там цената се пази като число с плаваща запетая.
+        if (Database.IsSqlite())
+        {
+            builder.Entity<Course>().Property(c => c.MonthlyPrice).HasConversion<double>();
+        }
 
         builder.Entity<IdentityRole>().HasData(
             new IdentityRole { Id = "a1f0c3e2-0001-4000-8000-000000000001", Name = AppRoles.Administrator, NormalizedName = "ADMINISTRATOR", ConcurrencyStamp = "role-admin" },

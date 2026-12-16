@@ -480,3 +480,10 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# DanceHub: локални бази данни (SQLite) – не се публикуват в GitHub.
+# Паролите и низовете за връзка се пазят в User Secrets или в променливи на средата.
+**/App_Data/
+*.db
+*.db-shm
+*.db-wal
