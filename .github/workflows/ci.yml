@@ -1,0 +1,107 @@
+# Автоматична проверка на проекта при всяка промяна (GitHub Actions):
+#  1. компилиране и всички автоматизирани тестове;
+#  2. миграциите и демонстрационните данни върху истински Microsoft SQL Server.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  build-and-test:
+    name: Компилиране и тестове
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Възстановяване на пакетите
+        run: dotnet restore DancingWebApp.slnx
+
+      - name: Компилиране (предупрежденията се считат за грешки)
+        run: dotnet build DancingWebApp.slnx --no-restore --configuration Release -warnaserror
+
+      - name: Unit и интеграционни тестове
+        run: dotnet test --solution DancingWebApp.slnx --no-build --configuration Release
+
+  sql-server:
+    name: Миграции върху SQL Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Стартиране на SQL Server 2022 в Docker
+        run: |
+          # Паролата се генерира наново при всяко изпълнение и не се записва никъде.
+          SA_PASSWORD="Ci-$(openssl rand -hex 12)-Aa1"
+          echo "::add-mask::$SA_PASSWORD"
+          echo "CONNECTION=Server=localhost,1433;Database=DanceHubCi;User Id=sa;Password=$SA_PASSWORD;TrustServerCertificate=True" >> "$GITHUB_ENV"
+          docker run -d --name sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD="$SA_PASSWORD" -p 1433:1433 \
+            mcr.microsoft.com/mssql/server:2022-latest
+          for i in $(seq 1 60); do
+            if docker exec sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$SA_PASSWORD" -C -Q "SELECT 1" > /dev/null 2>&1; then
+              echo "SQL Server е готов."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs sql
+          exit 1
+
+      - name: Инструменти и компилиране
+        run: |
+          dotnet tool restore
+          dotnet build src/DancingWebApp --configuration Release
+
+      - name: Моделът на данните съвпада с миграциите
+        run: dotnet ef migrations has-pending-model-changes --project src/DancingWebApp --configuration Release --no-build
+
+      - name: Прилагане на миграциите
+        run: dotnet ef database update --project src/DancingWebApp --configuration Release --no-build --connection "$CONNECTION"
+
+      - name: Стартиране с демонстрационни данни и проверка на страниците
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ASPNETCORE_URLS: http://127.0.0.1:5077
+          Seed__DemoData: "true"
+        run: |
+          export ConnectionStrings__DefaultConnection="$CONNECTION"
+          dotnet run --project src/DancingWebApp --configuration Release --no-build --no-launch-profile > app.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fs -o /dev/null http://127.0.0.1:5077/ && break
+            sleep 2
+          done
+          failed=0
+          for path in / /Courses /Courses/Details/1 /Schools /Schools/Details/1 /Styles /Account/Login /Account/Register /api/courses /openapi/v1.json; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:5077$path")
+            echo "$code $path"
+            [ "$code" = "200" ] || failed=1
+          done
+          # Търсене с малки букви на кирилица трябва да намери „Салса за начинаещи“.
+          curl -fs -G --data-urlencode "Search=салса" http://127.0.0.1:5077/api/courses | grep -q "Салса за начинаещи" || failed=1
+          if [ "$failed" != "0" ]; then
+            cat app.log
+            exit 1
+          fi
