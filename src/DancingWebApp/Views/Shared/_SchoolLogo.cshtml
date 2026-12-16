@@ -1,0 +1,12 @@
+@model (string Name, string? LogoUrl, bool Large)
+@{
+    var css = Model.Large ? "school-logo school-logo-lg" : "school-logo";
+}
+@if (!string.IsNullOrWhiteSpace(Model.LogoUrl))
+{
+    <img src="@Model.LogoUrl" alt="Лого на @Model.Name" class="@css" loading="lazy" />
+}
+else
+{
+    <span class="@css" aria-hidden="true">@Display.Initials(Model.Name)</span>
+}

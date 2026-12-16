@@ -1,48 +1,148 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@{
+    var routeController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var routeArea = ViewContext.RouteData.Values["area"]?.ToString() ?? "";
+    var routeAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Active(string controller, string area = "", string? action = null) =>
+        string.Equals(routeController, controller, StringComparison.OrdinalIgnoreCase)
+        && string.Equals(routeArea, area, StringComparison.OrdinalIgnoreCase)
+        && (action is null || string.Equals(routeAction, action, StringComparison.OrdinalIgnoreCase))
+            ? "active" : "";
+    string AreaActive(string area) => string.Equals(routeArea, area, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
+    var title = ViewData["Title"] as string;
+}
+<!DOCTYPE html>
+<html lang="bg">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - DancingWebApp</title>
-    <script type="importmap"></script>
+    <meta name="description" content="DanceHub – намерете школа по танци, сравнете курсове и се запишете онлайн." />
+    <meta name="theme-color" content="#7c3aed" />
+    <title>@(string.IsNullOrEmpty(title) ? "DanceHub" : $"{title} – DanceHub")</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/lib/montserrat/montserrat.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/DancingWebApp.styles.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">DancingWebApp</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+    <a class="skip-link" href="#main-content">Към съдържанието</a>
+    <header class="sticky-top">
+        <nav class="navbar navbar-expand-lg site-navbar py-2" aria-label="Основна навигация">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark"><i class="bi bi-music-note-beamed" aria-hidden="true"></i></span>Dance<span class="text-gradient">Hub</span>
+                </a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Отвори менюто">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto ms-lg-3 gap-lg-1">
+                        <li class="nav-item"><a class="nav-link @Active("Schools")" asp-area="" asp-controller="Schools" asp-action="Index"><i class="bi bi-buildings me-1" aria-hidden="true"></i>Школи</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Courses")" asp-area="" asp-controller="Courses" asp-action="Index"><i class="bi bi-calendar2-week me-1" aria-hidden="true"></i>Курсове</a></li>
+                        <li class="nav-item"><a class="nav-link @Active("Styles")" asp-area="" asp-controller="Styles" asp-action="Index"><i class="bi bi-stars me-1" aria-hidden="true"></i>Стилове</a></li>
+                        @if (User.IsInRole(AppRoles.Student))
+                        {
+                            <li class="nav-item"><a class="nav-link @Active("MyCourses")" asp-area="" asp-controller="MyCourses" asp-action="Index"><i class="bi bi-person-video3 me-1" aria-hidden="true"></i>Моите курсове</a></li>
+                        }
+                        @if (User.IsInRole(AppRoles.SchoolManager) || User.IsInRole(AppRoles.Administrator))
+                        {
+                            <li class="nav-item"><a class="nav-link @AreaActive("Manage")" asp-area="Manage" asp-controller="Home" asp-action="Index"><i class="bi bi-kanban me-1" aria-hidden="true"></i>Управление</a></li>
+                        }
+                        @if (User.IsInRole(AppRoles.Administrator))
+                        {
+                            <li class="nav-item"><a class="nav-link @AreaActive("Admin")" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Админ панел</a></li>
+                        }
                     </ul>
-                    <partial name="_LoginPartial" />
+                    <ul class="navbar-nav align-items-lg-center gap-2 mt-3 mt-lg-0">
+                        @if (isSignedIn)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="avatar" aria-hidden="true">@User.Initials()</span>
+                                    <span>@User.FirstName()</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2">
+                                    <li class="px-3 py-2 small text-muted">@User.DisplayName()<br />@User.Identity?.Name</li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item rounded-3" asp-area="" asp-controller="Account" asp-action="Profile"><i class="bi bi-person me-2" aria-hidden="true"></i>Моят профил</a></li>
+                                    <li><a class="dropdown-item rounded-3" asp-area="" asp-controller="Account" asp-action="ChangePassword"><i class="bi bi-key me-2" aria-hidden="true"></i>Смяна на парола</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="dropdown-item rounded-3 text-danger"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Изход</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="btn btn-outline-primary w-100" asp-area="" asp-controller="Account" asp-action="Login">Вход</a></li>
+                            <li class="nav-item"><a class="btn btn-gradient w-100" asp-area="" asp-controller="Account" asp-action="Register">Регистрация</a></li>
+                        }
+                    </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
+    <main id="main-content" role="main" class="pb-4">
+        @if (IsSectionDefined("Banner"))
+        {
+            @await RenderSectionAsync("Banner")
+        }
+        <div class="container toast-area">
+            <partial name="_Alerts" />
+        </div>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
         <div class="container">
-            &copy; 2026 - DancingWebApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <a class="navbar-brand d-inline-flex align-items-center mb-2" asp-area="" asp-controller="Home" asp-action="Index">
+                        <span class="brand-mark"><i class="bi bi-music-note-beamed" aria-hidden="true"></i></span>DanceHub
+                    </a>
+                    <p class="mb-0">Платформа, която събира школите по танци на едно място. Намерете курс по стил, град и ниво и се запишете онлайн.</p>
+                </div>
+                <div class="col-6 col-lg-2 offset-lg-1">
+                    <h6>Разгледай</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a asp-area="" asp-controller="Schools" asp-action="Index">Школи</a></li>
+                        <li><a asp-area="" asp-controller="Courses" asp-action="Index">Курсове</a></li>
+                        <li><a asp-area="" asp-controller="Styles" asp-action="Index">Танцови стилове</a></li>
+                    </ul>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6>Профил</h6>
+                    <ul class="list-unstyled mb-0">
+                        @if (isSignedIn)
+                        {
+                            <li><a asp-area="" asp-controller="Account" asp-action="Profile">Моят профил</a></li>
+                        }
+                        else
+                        {
+                            <li><a asp-area="" asp-controller="Account" asp-action="Login">Вход</a></li>
+                            <li><a asp-area="" asp-controller="Account" asp-action="Register">Регистрация</a></li>
+                        }
+                    </ul>
+                </div>
+                <div class="col-lg-2">
+                    <h6>Информация</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">Поверителност</a></li>
+                        <li><a href="/openapi/v1.json">REST API</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4" />
+            <p class="small mb-0">&copy; 2026–2027 DanceHub · Дипломен проект</p>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

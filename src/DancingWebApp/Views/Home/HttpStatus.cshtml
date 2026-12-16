@@ -1,0 +1,18 @@
+@model DancingWebApp.Models.Home.HttpStatusViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<div class="container">
+    <div class="auth-wrapper text-center">
+        <div class="card auth-card">
+            <div><span class="auth-icon"><i class="bi @Model.Icon" aria-hidden="true"></i></span></div>
+            <div class="display-5 fw-bold text-gradient font-display">@Model.StatusCode</div>
+            <h1 class="h3">@Model.Title</h1>
+            <p class="text-muted mb-4">@Model.Message</p>
+            <div class="d-flex flex-wrap gap-2 justify-content-center">
+                <a class="btn btn-gradient" asp-area="" asp-controller="Home" asp-action="Index">Начална страница</a>
+                <a class="btn btn-soft" asp-area="" asp-controller="Courses" asp-action="Index">Разгледай курсовете</a>
+            </div>
+        </div>
+    </div>
+</div>

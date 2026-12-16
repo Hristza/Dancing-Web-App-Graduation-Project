@@ -1,31 +1,443 @@
-html {
-  font-size: 14px;
+/* =====================================================================
+   DanceHub – дизайн на приложението (надгражда Bootstrap 5.3)
+   ===================================================================== */
+
+:root {
+  --dh-pink: #ec4899;
+  --dh-violet: #7c3aed;
+  --dh-indigo: #4f46e5;
+  --dh-ink: #1e1b2e;
+  --dh-muted: #6b6780;
+  --dh-surface: #ffffff;
+  --dh-bg: #f7f5fc;
+  --dh-border: #e9e5f5;
+  --dh-gradient: linear-gradient(135deg, var(--dh-pink) 0%, var(--dh-violet) 55%, var(--dh-indigo) 100%);
+  --dh-radius: 1rem;
+  --dh-shadow: 0 10px 30px -12px rgba(76, 29, 149, .25);
+  --dh-shadow-sm: 0 4px 14px -6px rgba(76, 29, 149, .18);
+
+  --bs-primary: #7c3aed;
+  --bs-primary-rgb: 124, 58, 237;
+  --bs-link-color: #6d28d9;
+  --bs-link-color-rgb: 109, 40, 217;
+  --bs-link-hover-color: #5b21b6;
+  --bs-link-hover-color-rgb: 91, 33, 182;
+  --bs-body-color: var(--dh-ink);
+  --bs-body-bg: var(--dh-bg);
+  --bs-border-color: var(--dh-border);
+  --bs-body-font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bs-focus-ring-color: rgba(124, 58, 237, .3);
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
+html { font-size: 15px; }
+@media (min-width: 768px) { html { font-size: 16px; } }
 
 body {
-  margin-bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--dh-bg);
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+main { flex: 1 0 auto; }
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6,
+.navbar-brand, .font-display, .btn, .badge, .nav-link {
+  font-family: "Montserrat", var(--bs-body-font-family);
+  /* Montserrat има отделни „български“ форми на някои букви (т, д, в...), които се включват
+     автоматично при lang="bg". Изключват се, за да съвпадат със стандартната кирилица в текста. */
+  font-feature-settings: "locl" 0;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1, h2, h3, .h1, .h2, .h3 { font-weight: 800; letter-spacing: -.02em; }
+h4, h5, h6, .h4, .h5, .h6 { font-weight: 700; }
+
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+.btn:hover, .nav-link:hover, .navbar-brand:hover, .card-link:hover, .dropdown-item:hover, .page-link:hover { text-decoration: none; }
+
+.text-muted, .text-body-secondary { color: var(--dh-muted) !important; }
+.text-gradient {
+  background: var(--dh-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Бутони ---------- */
+.btn { font-weight: 600; border-radius: .75rem; padding: .55rem 1.1rem; }
+.btn-sm { border-radius: .6rem; padding: .3rem .7rem; }
+.btn-lg { border-radius: .9rem; padding: .8rem 1.5rem; }
+
+.btn-primary {
+  --bs-btn-bg: var(--dh-violet);
+  --bs-btn-border-color: var(--dh-violet);
+  --bs-btn-hover-bg: #6d28d9;
+  --bs-btn-hover-border-color: #6d28d9;
+  --bs-btn-active-bg: #5b21b6;
+  --bs-btn-active-border-color: #5b21b6;
+  --bs-btn-disabled-bg: #a78bfa;
+  --bs-btn-disabled-border-color: #a78bfa;
+}
+
+.btn-gradient {
+  color: #fff;
+  background: var(--dh-gradient);
+  border: 0;
+  box-shadow: 0 8px 20px -8px rgba(124, 58, 237, .6);
+  transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+}
+.btn-gradient:hover, .btn-gradient:focus { color: #fff; filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 12px 24px -10px rgba(124, 58, 237, .7); }
+.btn-gradient:disabled { opacity: .55; transform: none; }
+
+.btn-outline-primary {
+  --bs-btn-color: var(--dh-violet);
+  --bs-btn-border-color: #c4b5fd;
+  --bs-btn-hover-bg: var(--dh-violet);
+  --bs-btn-hover-border-color: var(--dh-violet);
+  --bs-btn-active-bg: #6d28d9;
+  --bs-btn-active-border-color: #6d28d9;
+}
+
+.btn-soft {
+  color: #5b21b6;
+  background: #f1ebff;
+  border: 1px solid transparent;
+}
+.btn-soft:hover { color: #4c1d95; background: #e6dbff; }
+
+.form-control, .form-select { border-radius: .7rem; border-color: #ddd6f3; padding: .6rem .85rem; }
+.form-control:focus, .form-select:focus, .form-check-input:focus { border-color: #a78bfa; box-shadow: 0 0 0 .25rem rgba(124, 58, 237, .15); }
+.form-check-input:checked { background-color: var(--dh-violet); border-color: var(--dh-violet); }
+.form-label { font-weight: 600; font-size: .92rem; }
+.input-group-text { border-radius: .7rem; background: #f6f3ff; border-color: #ddd6f3; }
+
+/* ---------- Навигация ---------- */
+.site-navbar {
+  background: rgba(255, 255, 255, .88);
+  backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--dh-border);
+}
+.navbar-brand { font-weight: 800; font-size: 1.45rem; letter-spacing: -.03em; color: var(--dh-ink); }
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: .7rem;
+  background: var(--dh-gradient);
+  color: #fff;
+  font-size: 1.05rem;
+  margin-right: .45rem;
+  box-shadow: var(--dh-shadow-sm);
+}
+.site-navbar .nav-link { font-weight: 600; color: #3f3a55; border-radius: .6rem; padding: .45rem .8rem !important; }
+.site-navbar .nav-link:hover { color: var(--dh-violet); background: #f4f0ff; }
+.site-navbar .nav-link.active { color: var(--dh-violet); background: #efe9ff; }
+.nav-badge { font-size: .7rem; vertical-align: top; }
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--dh-gradient);
+  color: #fff;
+  font-weight: 700;
+  font-size: .8rem;
+  flex-shrink: 0;
+}
+.avatar-lg { width: 3.5rem; height: 3.5rem; font-size: 1.2rem; }
+
+/* ---------- Карти ---------- */
+.card {
+  border: 1px solid var(--dh-border);
+  border-radius: var(--dh-radius);
+  box-shadow: var(--dh-shadow-sm);
+  background: var(--dh-surface);
+}
+.card-header { background: transparent; border-bottom-color: var(--dh-border); font-weight: 700; }
+.list-group { --bs-list-group-bg: #fff; --bs-list-group-border-color: var(--dh-border); }
+.card-hover { transition: transform .18s ease, box-shadow .18s ease; }
+.card-hover:hover { transform: translateY(-4px); box-shadow: var(--dh-shadow); }
+
+.section-title { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.section-title h2 { margin: 0; font-size: 1.6rem; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 700; color: var(--dh-pink); }
+
+/* ---------- Начална страница ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: var(--dh-gradient);
+  border-radius: 0 0 2rem 2rem;
+  padding: 4.5rem 0 5.5rem;
+}
+.hero::before, .hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(2px);
+  opacity: .25;
+  background: #fff;
+}
+.hero::before { width: 26rem; height: 26rem; right: -6rem; top: -8rem; opacity: .12; }
+.hero::after { width: 14rem; height: 14rem; left: -4rem; bottom: -6rem; opacity: .1; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.08; }
+.hero .lead { color: rgba(255, 255, 255, .9); max-width: 38rem; }
+.hero-art { position: relative; z-index: 1; font-size: 9rem; line-height: 1; opacity: .95; text-shadow: 0 20px 50px rgba(30, 0, 80, .35); }
+
+.search-panel {
+  position: relative;
+  z-index: 2;
+  margin-top: -3rem;
+  padding: 1.25rem;
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow: var(--dh-shadow);
+}
+
+.stat-tile { text-align: center; padding: 1.25rem .5rem; }
+.stat-tile .value { font-family: "Montserrat", sans-serif; font-weight: 800; font-size: 2.1rem; line-height: 1; }
+.stat-tile .label { color: var(--dh-muted); font-size: .9rem; margin-top: .35rem; }
+
+.style-tile {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  padding: 1rem 1.1rem;
+  color: var(--dh-ink);
+  border-radius: var(--dh-radius);
+  background: #fff;
+  border: 1px solid var(--dh-border);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.style-tile:hover { color: var(--dh-ink); transform: translateY(-3px); box-shadow: var(--dh-shadow-sm); border-color: #d8ccff; }
+.style-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: .8rem;
+  font-size: 1.3rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+.step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #f1ebff;
+  color: var(--dh-violet);
+  font-weight: 800;
+  font-size: 1.2rem;
+  font-family: "Montserrat", sans-serif;
+}
+
+.cta-band {
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 100%);
+  color: #fff;
+  padding: 2.5rem;
+}
+
+/* ---------- Цветове на стиловете ---------- */
+.style-color-1 { --style-color: #ec4899; --style-soft: #fdeaf3; }
+.style-color-2 { --style-color: #f97316; --style-soft: #fff1e6; }
+.style-color-3 { --style-color: #0ea5e9; --style-soft: #e6f6fd; }
+.style-color-4 { --style-color: #8b5cf6; --style-soft: #f1ebff; }
+.style-color-5 { --style-color: #14b8a6; --style-soft: #e3f8f5; }
+.style-color-6 { --style-color: #e11d48; --style-soft: #fde8ec; }
+.style-color-7 { --style-color: #4f46e5; --style-soft: #ebeafd; }
+.style-icon[class*="style-color-"] { background: var(--style-color); }
+.style-chip {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .25rem .65rem;
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--style-color);
+  background: var(--style-soft);
+}
+
+/* ---------- Карта на курс ---------- */
+.course-card { height: 100%; overflow: hidden; }
+.course-card .course-band { height: 6px; background: var(--style-color, var(--dh-violet)); }
+.course-card .card-title { font-size: 1.12rem; margin-bottom: .25rem; }
+.course-card .card-title a { color: var(--dh-ink); }
+.course-card .card-title a:hover { color: var(--dh-violet); text-decoration: none; }
+.course-meta { list-style: none; padding: 0; margin: .5rem 0 0; color: var(--dh-muted); font-size: .9rem; }
+.course-meta li { display: flex; gap: .45rem; align-items: baseline; margin-bottom: .2rem; }
+.course-meta i { color: #a78bfa; }
+.session-pill {
+  display: inline-block;
+  padding: .15rem .55rem;
+  margin: 0 .25rem .3rem 0;
+  border-radius: .5rem;
+  background: #f4f1fb;
+  color: #4b4566;
+  font-size: .78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.price { font-family: "Montserrat", sans-serif; font-weight: 800; font-size: 1.25rem; }
+.price small { font-weight: 600; font-size: .75rem; color: var(--dh-muted); }
+
+.spots-bar { height: .45rem; border-radius: 999px; background: #eee9f8; overflow: hidden; }
+.spots-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #22c55e, #16a34a); }
+.spots-bar.is-high > span { background: linear-gradient(90deg, #f59e0b, #f97316); }
+.spots-bar.is-full > span { background: linear-gradient(90deg, #ef4444, #dc2626); }
+
+.badge { font-weight: 700; border-radius: .5rem; padding: .38em .6em; }
+.badge-level-beginner { background: #dcfce7; color: #166534; }
+.badge-level-intermediate { background: #fef3c7; color: #92400e; }
+.badge-level-advanced { background: #fee2e2; color: #991b1b; }
+.badge-level-all { background: #e0e7ff; color: #3730a3; }
+
+/* ---------- Школи ---------- */
+.school-logo {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1rem;
+  background: var(--dh-gradient);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.15rem;
+  font-family: "Montserrat", sans-serif;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+.school-logo-lg { width: 5.5rem; height: 5.5rem; font-size: 1.8rem; border-radius: 1.4rem; }
+
+.page-banner {
+  background: var(--dh-gradient);
+  color: #fff;
+  border-radius: 0 0 1.75rem 1.75rem;
+  padding: 2.5rem 0 3.25rem;
+  margin-bottom: -1.5rem;
+}
+.page-banner .breadcrumb { --bs-breadcrumb-divider-color: rgba(255,255,255,.6); --bs-breadcrumb-item-active-color: rgba(255,255,255,.85); }
+.page-banner .breadcrumb a { color: #fff; }
+.page-banner .lead, .page-banner p { color: rgba(255, 255, 255, .88); }
+.page-banner .school-logo { box-shadow: 0 10px 25px -8px rgba(0,0,0,.35); border: 3px solid rgba(255,255,255,.7); }
+
+.page-header { padding: 2rem 0 1rem; }
+.page-header h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin-bottom: .25rem; }
+
+/* ---------- Филтри ---------- */
+.filter-card { position: sticky; top: 5.5rem; }
+.filter-card .form-label { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dh-muted); }
+
+/* ---------- Таблици ---------- */
+.table { --bs-table-bg: transparent; margin-bottom: 0; }
+.table > :not(caption) > * > * { padding: .8rem .85rem; border-bottom-color: var(--dh-border); }
+.table thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: var(--dh-muted); font-weight: 700; white-space: nowrap; }
+.table-hover > tbody > tr:hover > * { --bs-table-bg-state: #faf8ff; }
+
+/* ---------- Седмичен график ---------- */
+.timetable { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .6rem; }
+.timetable-day { background: #fff; border: 1px solid var(--dh-border); border-radius: .9rem; min-height: 9rem; padding: .6rem; }
+.timetable-day.is-today { border-color: #c4b5fd; box-shadow: 0 0 0 3px #efe9ff; }
+.timetable-day h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dh-muted); margin-bottom: .5rem; }
+.timetable-item {
+  display: block;
+  border-left: 4px solid var(--style-color, var(--dh-violet));
+  background: var(--style-soft, #f1ebff);
+  border-radius: .55rem;
+  padding: .45rem .55rem;
+  margin-bottom: .45rem;
+  color: var(--dh-ink);
+  font-size: .82rem;
+}
+.timetable-item:hover { color: var(--dh-ink); text-decoration: none; filter: brightness(.98); }
+.timetable-item strong { display: block; font-size: .85rem; line-height: 1.2; }
+.timetable-empty { color: #b9b3cc; font-size: .8rem; }
+@media (max-width: 991.98px) {
+  .timetable { grid-template-columns: 1fr; }
+  .timetable-day { min-height: 0; }
+  .timetable-day.is-empty { display: none; }
+}
+
+/* ---------- Табла за управление ---------- */
+.kpi { display: flex; flex-direction: row; align-items: center; gap: 1rem; padding: 1.15rem 1.25rem; }
+.kpi-icon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: .9rem; font-size: 1.35rem; flex-shrink: 0; }
+.kpi .value { font-family: "Montserrat", sans-serif; font-size: 1.7rem; font-weight: 800; line-height: 1; }
+.kpi .label { color: var(--dh-muted); font-size: .85rem; }
+.kpi-violet .kpi-icon { background: #f1ebff; color: #7c3aed; }
+.kpi-pink .kpi-icon { background: #fdeaf3; color: #db2777; }
+.kpi-amber .kpi-icon { background: #fef3c7; color: #d97706; }
+.kpi-green .kpi-icon { background: #dcfce7; color: #16a34a; }
+.kpi-blue .kpi-icon { background: #e0f2fe; color: #0284c7; }
+
+.area-nav { gap: .35rem; flex-wrap: wrap; }
+.area-nav .nav-link { color: #4b4566; font-weight: 600; border-radius: .7rem; padding: .5rem .95rem; }
+.area-nav .nav-link:hover { background: #f1ebff; color: var(--dh-violet); }
+.area-nav .nav-link.active { background: var(--dh-violet); color: #fff; }
+
+/* ---------- Формуляри за вход ---------- */
+.auth-wrapper { max-width: 30rem; margin: 3rem auto; }
+.auth-wrapper.wide { max-width: 40rem; }
+.auth-card { padding: 2rem; }
+@media (min-width: 576px) { .auth-card { padding: 2.5rem; } }
+.auth-icon { display: inline-grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1rem; background: var(--dh-gradient); color: #fff; font-size: 1.5rem; margin-bottom: 1rem; }
+
+.demo-accounts { font-size: .85rem; }
+.demo-accounts code { color: #5b21b6; background: #f4f0ff; padding: .1rem .35rem; border-radius: .35rem; }
+
+/* ---------- Празни състояния и съобщения ---------- */
+.empty-state { text-align: center; padding: 3rem 1rem; color: var(--dh-muted); }
+.empty-state i { font-size: 3rem; color: #c4b5fd; display: block; margin-bottom: .75rem; }
+
+.alert { border: 0; border-radius: .9rem; }
+.toast-area { position: relative; z-index: 1030; }
+
+.validation-summary-valid { display: none; }
+.field-validation-error, .text-danger { font-size: .85rem; }
+.input-validation-error { border-color: #ef4444 !important; }
+
+.pagination { --bs-pagination-color: var(--dh-violet); --bs-pagination-active-bg: var(--dh-violet); --bs-pagination-active-border-color: var(--dh-violet); --bs-pagination-border-radius: .6rem; gap: .25rem; }
+.pagination .page-link { border-radius: .6rem !important; }
+
+/* ---------- Подножие ---------- */
+.site-footer { background: #17142a; color: #b9b3cc; margin-top: 4rem; padding: 3rem 0 1.5rem; }
+.site-footer a { color: #ddd6fe; }
+.site-footer h6 { color: #fff; text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; }
+.site-footer .navbar-brand { color: #fff; }
+.site-footer hr { border-color: rgba(255,255,255,.12); }
+
+/* ---------- Достъпност ---------- */
+.skip-link { position: absolute; left: -999px; top: .5rem; z-index: 2000; background: #fff; padding: .5rem 1rem; border-radius: .5rem; }
+.skip-link:focus { left: .5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ---------- Помощни класове ---------- */
+.pre-line { white-space: pre-line; }
+@media (min-width: 992px) { .sticky-offset { top: 5.5rem; z-index: 1; } }
+.object-fit-cover { object-fit: cover; }
+.min-w-0 { min-width: 0; }
+.bio-preview { max-width: 28rem; }
+.style-bar { height: .6rem; }
+.style-bar > span { background: var(--style-color, var(--dh-violet)); }
+.cell-person { min-width: 15rem; }
+.cell-course { min-width: 11rem; }
+.role-select { min-width: 13.5rem; }
+.price { white-space: nowrap; }
+@media (max-width: 767.98px) {
+  /* На телефон менюто на раздела се превърта хоризонтално вместо да заема няколко реда. */
+  .area-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .area-nav::-webkit-scrollbar { display: none; }
+  .area-nav .nav-link { white-space: nowrap; }
 }

@@ -1,0 +1,151 @@
+@model MyCoursesViewModel
+@{
+    ViewData["Title"] = "Моите курсове";
+    var approved = Model.Approved.ToList();
+    var pending = Model.Pending.ToList();
+    var history = Model.History.ToList();
+    var weeklyMinutes = Model.Schedule.Sum(s => (int)(s.EndTime - s.StartTime).TotalMinutes);
+    var returnUrl = Url.Action("Index");
+}
+<div class="container">
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <div class="eyebrow">Курсист</div>
+            <h1>Моите курсове</h1>
+            <p class="text-muted mb-0">Вашите записвания и седмичен график на едно място.</p>
+        </div>
+        <a class="btn btn-gradient" asp-controller="Courses" asp-action="Index"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Намери нов курс</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-sm-3 g-3 mb-4">
+        <div class="col"><div class="card kpi kpi-green"><span class="kpi-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></span><div><div class="value">@approved.Count</div><div class="label">@(approved.Count == 1 ? "активен курс" : "активни курса")</div></div></div></div>
+        <div class="col"><div class="card kpi kpi-amber"><span class="kpi-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><div><div class="value">@pending.Count</div><div class="label">@(pending.Count == 1 ? "чакаща заявка" : "чакащи заявки")</div></div></div></div>
+        <div class="col"><div class="card kpi kpi-violet"><span class="kpi-icon"><i class="bi bi-clock" aria-hidden="true"></i></span><div><div class="value">@((weeklyMinutes / 60.0).ToString("0.#", Display.Culture))</div><div class="label">часа танци седмично</div></div></div></div>
+    </div>
+
+    <section class="mb-5" aria-labelledby="schedule-title">
+        <h2 id="schedule-title" class="h4 mb-3">Седмичен график</h2>
+        @if (Model.Schedule.Count == 0)
+        {
+            <div class="card empty-state">
+                <i class="bi bi-calendar-week" aria-hidden="true"></i>
+                <p class="mb-0">Графикът ще се попълни, когато школата одобри ваша заявка.</p>
+            </div>
+        }
+        else
+        {
+            <div class="timetable">
+                @foreach (var day in Display.WeekDays)
+                {
+                    var entries = Model.Schedule.Where(e => e.DayOfWeek == day).ToList();
+                    <div class="timetable-day @(day == Model.Today ? "is-today" : "") @(entries.Count == 0 ? "is-empty" : "")">
+                        <h3>@Display.DayName(day)@(day == Model.Today ? " · днес" : "")</h3>
+                        @if (entries.Count == 0)
+                        {
+                            <div class="timetable-empty">Почивка</div>
+                        }
+                        @foreach (var entry in entries)
+                        {
+                            <a class="timetable-item @Display.StyleColorClass(entry.StyleId)" asp-controller="Courses" asp-action="Details" asp-route-id="@entry.CourseId">
+                                <span class="fw-semibold">@Display.TimeRange(entry.StartTime, entry.EndTime)</span>
+                                <strong>@entry.CourseTitle</strong>
+                                <span class="text-muted">@entry.SchoolName</span>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <section class="mb-5" aria-labelledby="active-title">
+        <h2 id="active-title" class="h4 mb-3">Активни и чакащи</h2>
+        @if (approved.Count + pending.Count == 0)
+        {
+            <div class="card empty-state">
+                <i class="bi bi-music-note-list" aria-hidden="true"></i>
+                <p class="mb-3">Все още нямате записвания.</p>
+                <div><a class="btn btn-gradient" asp-controller="Courses" asp-action="Index">Разгледай курсовете</a></div>
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-lg-2 g-4">
+                @foreach (var e in approved.Concat(pending))
+                {
+                    <div class="col">
+                        <article class="card h-100 course-card @Display.StyleColorClass(e.StyleId)">
+                            <div class="course-band"></div>
+                            <div class="card-body p-4 d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <span class="style-chip"><i class="bi @Display.StyleIcon(e.StyleName)" aria-hidden="true"></i>@e.StyleName</span>
+                                    <span class="badge @Display.StatusBadgeClass(e.Status)"><i class="bi @Display.StatusIcon(e.Status) me-1" aria-hidden="true"></i>@Display.Status(e.Status)</span>
+                                </div>
+                                <h3 class="h5 mb-1"><a asp-controller="Courses" asp-action="Details" asp-route-id="@e.CourseId" class="text-reset">@e.CourseTitle</a></h3>
+                                <ul class="course-meta mb-2">
+                                    <li><i class="bi bi-buildings" aria-hidden="true"></i><span>@e.SchoolName · @e.City, @e.Address</span></li>
+                                    <li><i class="bi bi-person-badge" aria-hidden="true"></i><span>@e.InstructorName · @Display.Level(e.Level)</span></li>
+                                    <li><i class="bi bi-wallet2" aria-hidden="true"></i><span>@Display.Price(e.MonthlyPrice) / месец</span></li>
+                                </ul>
+                                <div class="mb-3">
+                                    @foreach (var session in e.Sessions)
+                                    {
+                                        <span class="session-pill">@session.DayShort @session.Time</span>
+                                    }
+                                </div>
+                                @if (!e.CourseIsActive)
+                                {
+                                    <div class="alert alert-warning small py-2">Курсът е временно неактивен.</div>
+                                }
+                                <div class="mt-auto d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <span class="small text-muted">
+                                        @(e.Status == EnrollmentStatus.Approved && e.StatusChangedOn.HasValue
+                                            ? $"Одобрена на {Display.LocalDate(e.StatusChangedOn.Value)}"
+                                            : $"Подадена на {Display.LocalDate(e.EnrolledOn)}")
+                                    </span>
+                                    <form asp-controller="Courses" asp-action="Cancel" asp-route-id="@e.CourseId" asp-route-returnUrl="@returnUrl" method="post"
+                                          data-confirm="@(e.Status == EnrollmentStatus.Approved ? $"Да ви отпишем ли от „{e.CourseTitle}“?" : $"Да оттеглим ли заявката за „{e.CourseTitle}“?")">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">@(e.Status == EnrollmentStatus.Approved ? "Отпиши ме" : "Оттегли")</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    @if (history.Count > 0)
+    {
+        <section class="mb-5" aria-labelledby="history-title">
+            <h2 id="history-title" class="h4 mb-3">История</h2>
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr><th scope="col">Курс</th><th scope="col">Школа</th><th scope="col">Статус</th><th scope="col">Дата</th><th scope="col"><span class="visually-hidden">Действия</span></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in history)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@e.CourseTitle</td>
+                                    <td>@e.SchoolName</td>
+                                    <td><span class="badge @Display.StatusBadgeClass(e.Status)">@Display.Status(e.Status)</span></td>
+                                    <td class="text-muted small">@Display.LocalDate(e.StatusChangedOn ?? e.EnrolledOn)</td>
+                                    <td class="text-end">
+                                        @if (e.CourseIsActive)
+                                        {
+                                            <a class="btn btn-sm btn-soft" asp-controller="Courses" asp-action="Details" asp-route-id="@e.CourseId">Нова заявка</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    }
+</div>
