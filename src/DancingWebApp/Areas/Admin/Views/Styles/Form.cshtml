@@ -1,0 +1,33 @@
+@model StyleFormModel
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? "Редакция на стил" : "Нов танцов стил";
+}
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label"></label>
+                    <input asp-for="Name" class="form-control" maxlength="50" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="4" maxlength="500" data-maxlength-counter="#style-description-counter"></textarea>
+                    <div id="style-description-counter" class="form-text text-end"></div>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-gradient"><i class="bi bi-check2 me-1" aria-hidden="true"></i>@(isEdit ? "Запази промените" : "Добави стила")</button>
+                    <a class="btn btn-soft" asp-action="Index">Отказ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
