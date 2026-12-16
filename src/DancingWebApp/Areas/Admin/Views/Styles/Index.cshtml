@@ -1,0 +1,45 @@
+@model IReadOnlyList<StyleItem>
+@{
+    ViewData["Title"] = "Танцови стилове";
+    ViewData["Subtitle"] = "Общ списък със стилове, от който школите избират при създаване на курс.";
+    var totals = ViewData["TotalCourses"] as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+@section Actions {
+    <a class="btn btn-gradient" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Нов стил</a>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th scope="col">Стил</th><th scope="col">Описание</th><th scope="col">Курсове</th><th scope="col" class="text-end">Действия</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var style in Model)
+                {
+                    var total = totals.GetValueOrDefault(style.Id);
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="style-icon @Display.StyleColorClass(style.Id)"><i class="bi @Display.StyleIcon(style.Name)" aria-hidden="true"></i></span>
+                                <span class="fw-semibold">@style.Name</span>
+                            </div>
+                        </td>
+                        <td class="small text-muted">@style.Description</td>
+                        <td class="text-nowrap">@style.CourseCount <span class="text-muted small">активни / @total общо</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@style.Id" aria-label="Редактирай @style.Name"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                            <form asp-action="Delete" asp-route-id="@style.Id" method="post" class="d-inline" data-confirm="Да изтрием ли стила „@style.Name“?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" disabled="@(total > 0)"
+                                        title="@(total > 0 ? "Стилът се използва в курсове" : "Изтрий")" aria-label="Изтрий @style.Name">
+                                    <i class="bi bi-trash" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
