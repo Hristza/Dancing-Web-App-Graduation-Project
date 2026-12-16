@@ -1,0 +1,15 @@
+@model (IReadOnlyList<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> Schools, int? SchoolId)
+@if (Model.Schools.Count > 1)
+{
+    <form method="get" class="d-flex align-items-center gap-2 mb-3" data-clean-query>
+        <label for="school-filter" class="small text-muted text-nowrap">Школа</label>
+        <select id="school-filter" name="schoolId" class="form-select form-select-sm w-auto" data-autosubmit>
+            <option value="">Всички школи</option>
+            @foreach (var school in Model.Schools)
+            {
+                <option value="@school.Value" selected="@(school.Value == Model.SchoolId?.ToString())">@school.Text</option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-soft">OK</button></noscript>
+    </form>
+}

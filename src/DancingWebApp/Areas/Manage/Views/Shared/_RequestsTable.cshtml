@@ -1,0 +1,82 @@
+@model (IReadOnlyList<EnrollmentRequestItem> Requests, bool ShowCourse, string ReturnUrl)
+@if (Model.Requests.Count == 0)
+{
+    <div class="empty-state"><i class="bi bi-inbox" aria-hidden="true"></i>Няма заявки за показване.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Курсист</th>
+                    @if (Model.ShowCourse)
+                    {
+                        <th scope="col">Курс</th>
+                    }
+                    <th scope="col">Подадена</th>
+                    <th scope="col">Статус</th>
+                    <th scope="col" class="text-end">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Requests)
+                {
+                    <tr>
+                        <td class="cell-person">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar" aria-hidden="true">@Display.Initials(r.StudentName)</span>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold">@r.StudentName</div>
+                                    <div class="small text-muted"><a href="mailto:@r.StudentEmail">@r.StudentEmail</a></div>
+                                    @if (!string.IsNullOrEmpty(r.StudentPhone))
+                                    {
+                                        <div class="small text-muted text-nowrap">@r.StudentPhone</div>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(r.Message))
+                                    {
+                                        <div class="small mt-1"><i class="bi bi-chat-left-quote text-primary me-1" aria-hidden="true"></i>„@r.Message“</div>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        @if (Model.ShowCourse)
+                        {
+                            <td class="cell-course">
+                                <a asp-area="Manage" asp-controller="Courses" asp-action="Students" asp-route-id="@r.CourseId" class="fw-semibold">@r.CourseTitle</a>
+                                <div class="small text-muted">@r.SchoolName · @r.ApprovedCount/@r.Capacity места</div>
+                            </td>
+                        }
+                        <td class="small text-muted text-nowrap">@Display.LocalDateTime(r.EnrolledOn)</td>
+                        <td><span class="badge @Display.StatusBadgeClass(r.Status)"><i class="bi @Display.StatusIcon(r.Status) me-1" aria-hidden="true"></i>@Display.Status(r.Status)</span></td>
+                        <td class="text-end text-nowrap">
+                            @if (r.Status == EnrollmentStatus.Pending)
+                            {
+                                <form asp-area="Manage" asp-controller="Enrollments" asp-action="Approve" method="post" class="d-inline">
+                                    <input type="hidden" name="courseId" value="@r.CourseId" />
+                                    <input type="hidden" name="studentId" value="@r.StudentId" />
+                                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                    <button type="submit" class="btn btn-sm btn-success" disabled="@r.CourseIsFull" title="@(r.CourseIsFull ? "Курсът е пълен" : "Одобри")">
+                                        <i class="bi bi-check-lg" aria-hidden="true"></i><span class="d-none d-md-inline ms-1">Одобри</span>
+                                    </button>
+                                </form>
+                            }
+                            @if (r.Status is EnrollmentStatus.Pending or EnrollmentStatus.Approved)
+                            {
+                                <form asp-area="Manage" asp-controller="Enrollments" asp-action="Reject" method="post" class="d-inline"
+                                      data-confirm="@(r.Status == EnrollmentStatus.Approved ? $"Да отпишем ли {r.StudentName} от курса?" : $"Да откажем ли заявката на {r.StudentName}?")">
+                                    <input type="hidden" name="courseId" value="@r.CourseId" />
+                                    <input type="hidden" name="studentId" value="@r.StudentId" />
+                                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-x-lg" aria-hidden="true"></i><span class="d-none d-md-inline ms-1">@(r.Status == EnrollmentStatus.Approved ? "Отпиши" : "Откажи")</span>
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,86 @@
+@model CourseScheduleViewModel
+@{
+    ViewData["Title"] = "Седмичен график";
+    ViewData["Subtitle"] = "Занятията се повтарят всяка седмица.";
+    var totalMinutes = Model.Sessions.Sum(s => (int)(s.EndTime - s.StartTime).TotalMinutes);
+}
+
+@section Actions {
+    <a class="btn btn-soft" asp-action="Index" asp-route-schoolId="@Model.Course.SchoolId"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Към курсовете</a>
+}
+
+<partial name="_CourseHeader" model="Model.Course" />
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header py-3 d-flex justify-content-between">
+                <span>Занятия</span>
+                <span class="text-muted fw-normal small">@Display.Plural(Model.Sessions.Count, "занятие", "занятия") · @((totalMinutes / 60.0).ToString("0.#", Display.Culture)) ч. седмично</span>
+            </div>
+            @if (Model.Sessions.Count == 0)
+            {
+                <div class="empty-state"><i class="bi bi-calendar-plus" aria-hidden="true"></i>Курсът още няма график. Добавете първото занятие.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var session in Model.Sessions)
+                    {
+                        <li class="list-group-item d-flex align-items-center gap-3 py-3">
+                            <span class="step-number fs-6">@Display.DayShort(session.DayOfWeek)</span>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">@Display.DayName(session.DayOfWeek)</div>
+                                <div class="text-muted small">@Display.TimeRange(session.StartTime, session.EndTime) · @((int)(session.EndTime - session.StartTime).TotalMinutes) мин.</div>
+                            </div>
+                            <form asp-action="DeleteSession" asp-route-id="@Model.Course.Id" method="post"
+                                  data-confirm="Да премахнем ли занятието в @Display.DayName(session.DayOfWeek).ToLower() от @Display.Time(session.StartTime)?">
+                                <input type="hidden" name="sessionId" value="@session.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Премахни занятието"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card p-4">
+            <h2 class="h5 mb-3">Добави занятие</h2>
+            <form asp-action="AddSession" asp-route-id="@Model.Course.Id" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="NewSession.DayOfWeek" class="form-label"></label>
+                    <select asp-for="NewSession.DayOfWeek" class="form-select">
+                        <option value="">-- изберете ден --</option>
+                        @foreach (var day in Display.WeekDays)
+                        {
+                            <option value="@day" selected="@(Model.NewSession.DayOfWeek == day)">@Display.DayName(day)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="NewSession.DayOfWeek" class="text-danger"></span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label asp-for="NewSession.StartTime" class="form-label"></label>
+                        <input asp-for="NewSession.StartTime" type="time" class="form-control"
+                               value="@(Model.NewSession.StartTime?.ToString("HH:mm") ?? "")" />
+                        <span asp-validation-for="NewSession.StartTime" class="text-danger"></span>
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="NewSession.EndTime" class="form-label"></label>
+                        <input asp-for="NewSession.EndTime" type="time" class="form-control"
+                               value="@(Model.NewSession.EndTime?.ToString("HH:mm") ?? "")" />
+                        <span asp-validation-for="NewSession.EndTime" class="text-danger"></span>
+                    </div>
+                </div>
+                <p class="small text-muted">Занятието трябва да е между 30 минути и 4 часа и да не се застъпва с други занятия на курса или на инструктора.</p>
+                <button type="submit" class="btn btn-gradient w-100"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Добави в графика</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

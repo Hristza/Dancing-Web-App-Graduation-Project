@@ -1,0 +1,31 @@
+@model EnrollmentIndexViewModel
+@{
+    ViewData["Title"] = "Заявки за записване";
+    ViewData["Subtitle"] = "Най-старите чакащи заявки са най-отгоре.";
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    int CountOf(EnrollmentStatus status) => Model.Counts.TryGetValue(status, out var count) ? count : 0;
+    var total = Model.Counts.Values.Sum();
+    var tabs = new[] { EnrollmentStatus.Pending, EnrollmentStatus.Approved, EnrollmentStatus.Rejected, EnrollmentStatus.Cancelled };
+}
+
+<partial name="_SchoolFilter" model="(Model.Schools, Model.SchoolId)" />
+
+<ul class="nav nav-pills area-nav mb-3" aria-label="Филтър по статус">
+    @foreach (var status in tabs)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(Model.Status == status ? "active" : "")" asp-action="Index" asp-route-status="@status" asp-route-schoolId="@Model.SchoolId">
+                @Display.Status(status) <span class="badge rounded-pill text-bg-light ms-1">@CountOf(status)</span>
+            </a>
+        </li>
+    }
+    <li class="nav-item">
+        <a class="nav-link @(Model.Status is null ? "active" : "")" asp-action="Index" asp-route-all="true" asp-route-schoolId="@Model.SchoolId">
+            Всички <span class="badge rounded-pill text-bg-light ms-1">@total</span>
+        </a>
+    </li>
+</ul>
+
+<div class="card">
+    <partial name="_RequestsTable" model="(Model.Requests, true, returnUrl)" />
+</div>
