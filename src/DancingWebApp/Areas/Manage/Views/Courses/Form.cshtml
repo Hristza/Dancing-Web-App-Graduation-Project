@@ -1,0 +1,124 @@
+@model CourseFormModel
+@using System.Globalization
+@{
+    var isEdit = Model.Id.HasValue;
+    ViewData["Title"] = isEdit ? "Редакция на курс" : "Нов курс";
+    ViewData["Subtitle"] = isEdit ? Model.Title : "След създаването ще добавите седмичния график.";
+    var levels = Enum.GetValues<SkillLevel>();
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="SchoolId" class="form-label"></label>
+                        @if (isEdit)
+                        {
+                            <select asp-for="SchoolId" asp-items="Model.Schools" class="form-select" disabled></select>
+                            <div class="form-text">Курсът остава в школата, в която е създаден.</div>
+                        }
+                        else
+                        {
+                            <select asp-for="SchoolId" asp-items="Model.Schools" class="form-select">
+                                <option value="">-- изберете школа --</option>
+                            </select>
+                            <span asp-validation-for="SchoolId" class="text-danger"></span>
+                        }
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" maxlength="100" placeholder="Напр. Салса за начинаещи" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="5" maxlength="2000" data-maxlength-counter="#course-description-counter"></textarea>
+                        <div id="course-description-counter" class="form-text text-end"></div>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="DanceStyleId" class="form-label"></label>
+                        <select asp-for="DanceStyleId" asp-items="Model.Styles" class="form-select">
+                            <option value="">-- изберете стил --</option>
+                        </select>
+                        <span asp-validation-for="DanceStyleId" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Level" class="form-label"></label>
+                        <select asp-for="Level" class="form-select">
+                            @foreach (var level in levels)
+                            {
+                                <option value="@level" selected="@(Model.Level == level)">@Display.Level(level)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="InstructorId" class="form-label"></label>
+                        <select class="form-select" id="InstructorId" name="InstructorId" data-filter-by="#SchoolId"
+                                data-val="true" data-val-required="Изберете инструктор.">
+                            <option value="">-- изберете инструктор --</option>
+                            @foreach (var group in Model.Instructors.GroupBy(i => new { i.SchoolId, i.SchoolName }))
+                            {
+                                <optgroup label="@group.Key.SchoolName" data-school="@group.Key.SchoolId">
+                                    @foreach (var instructor in group)
+                                    {
+                                        <option value="@instructor.Id" data-school="@instructor.SchoolId" selected="@(Model.InstructorId == instructor.Id)">@instructor.FullName</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                        @if (Model.Instructors.Count == 0)
+                        {
+                            <div class="form-text text-danger">Няма инструктори. <a asp-controller="Instructors" asp-action="Create" asp-route-schoolId="@Model.SchoolId">Добавете инструктор</a> преди да създадете курс.</div>
+                        }
+                        <span asp-validation-for="InstructorId" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="MonthlyPrice" class="form-label"></label>
+                        <div class="input-group">
+                            <input asp-for="MonthlyPrice" class="form-control" type="text" inputmode="decimal"
+                                   value="@Model.MonthlyPrice?.ToString("0.##", CultureInfo.GetCultureInfo("bg-BG"))" />
+                            <span class="input-group-text">€</span>
+                        </div>
+                        <span asp-validation-for="MonthlyPrice" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Capacity" class="form-label"></label>
+                        <input asp-for="Capacity" class="form-control" type="number" min="1" max="200" />
+                        <span asp-validation-for="Capacity" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" role="switch" />
+                            <label asp-for="IsActive" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-gradient"><i class="bi bi-check2 me-1" aria-hidden="true"></i>@(isEdit ? "Запази промените" : "Създай курса")</button>
+                    <a class="btn btn-soft" asp-action="Index" asp-route-schoolId="@Model.SchoolId">Отказ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    @if (isEdit)
+    {
+        <div class="col-lg-4">
+            <div class="card p-4">
+                <h2 class="h6 text-uppercase text-muted mb-3">Още за курса</h2>
+                <div class="d-grid gap-2">
+                    <a class="btn btn-soft" asp-action="Schedule" asp-route-id="@Model.Id"><i class="bi bi-calendar-week me-1" aria-hidden="true"></i>Седмичен график</a>
+                    <a class="btn btn-soft" asp-action="Students" asp-route-id="@Model.Id"><i class="bi bi-people me-1" aria-hidden="true"></i>Курсисти и заявки</a>
+                    <a class="btn btn-soft" asp-area="" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id"><i class="bi bi-eye me-1" aria-hidden="true"></i>Публична страница</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

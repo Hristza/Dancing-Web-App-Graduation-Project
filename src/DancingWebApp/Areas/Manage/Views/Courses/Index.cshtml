@@ -1,0 +1,87 @@
+@model CourseManageIndexViewModel
+@{
+    ViewData["Title"] = "Курсове";
+    ViewData["Subtitle"] = "Групи, график, места и записани курсисти.";
+}
+
+@section Actions {
+    <a class="btn btn-gradient" asp-action="Create" asp-route-schoolId="@Model.SchoolId"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Нов курс</a>
+}
+
+<partial name="_SchoolFilter" model="(Model.Schools, Model.SchoolId)" />
+
+@if (Model.Courses.Count == 0)
+{
+    <div class="card empty-state">
+        <i class="bi bi-calendar2-week" aria-hidden="true"></i>
+        <p class="mb-3">Няма създадени курсове.</p>
+        <div><a class="btn btn-gradient" asp-action="Create" asp-route-schoolId="@Model.SchoolId">Създай курс</a></div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Курс</th>
+                        <th scope="col">Инструктор</th>
+                        <th scope="col">Такса</th>
+                        <th scope="col">Места</th>
+                        <th scope="col">График</th>
+                        <th scope="col" class="text-end">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Courses)
+                    {
+                        <tr class="@(c.IsActive ? "" : "opacity-75")">
+                            <td class="cell-course">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <a asp-area="" asp-controller="Courses" asp-action="Details" asp-route-id="@c.Id" class="fw-semibold">@c.Title</a>
+                                    @if (!c.IsActive)
+                                    {
+                                        <span class="badge text-bg-secondary">Неактивен</span>
+                                    }
+                                </div>
+                                <div class="small text-muted">
+                                    <span class="@Display.StyleColorClass(c.StyleId)"><span class="style-chip py-0">@c.StyleName</span></span>
+                                    @Display.Level(c.Level) · @c.SchoolName
+                                </div>
+                            </td>
+                            <td>@c.InstructorName</td>
+                            <td class="text-nowrap">@Display.Price(c.MonthlyPrice)</td>
+                            <td class="text-nowrap">
+                                <span class="fw-semibold @(c.ApprovedCount >= c.Capacity ? "text-danger" : "")">@c.ApprovedCount/@c.Capacity</span>
+                                @if (c.PendingCount > 0)
+                                {
+                                    <a class="badge rounded-pill text-bg-warning ms-1" asp-action="Students" asp-route-id="@c.Id" title="Чакащи заявки">+@c.PendingCount</a>
+                                }
+                            </td>
+                            <td>
+                                @if (c.SessionCount == 0)
+                                {
+                                    <a asp-action="Schedule" asp-route-id="@c.Id" class="small text-danger fw-semibold"><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>Добави</a>
+                                }
+                                else
+                                {
+                                    <span class="small">@Display.Plural(c.SessionCount, "занятие", "занятия") / седм.</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-soft" asp-action="Schedule" asp-route-id="@c.Id" title="График" aria-label="График на @c.Title"><i class="bi bi-calendar-week" aria-hidden="true"></i></a>
+                                <a class="btn btn-sm btn-soft" asp-action="Students" asp-route-id="@c.Id" title="Курсисти" aria-label="Курсисти в @c.Title"><i class="bi bi-people" aria-hidden="true"></i></a>
+                                <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@c.Id" title="Редактирай" aria-label="Редактирай @c.Title"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"
+                                      data-confirm="Да изтрием ли курса „@c.Title“? Ще бъдат премахнати и графикът, и всички записвания.">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Изтрий" aria-label="Изтрий @c.Title"><i class="bi bi-trash" aria-hidden="true"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

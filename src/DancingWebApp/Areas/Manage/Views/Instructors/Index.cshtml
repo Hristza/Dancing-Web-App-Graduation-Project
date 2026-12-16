@@ -1,0 +1,69 @@
+@model InstructorIndexViewModel
+@{
+    ViewData["Title"] = "Инструктори";
+    ViewData["Subtitle"] = "Хората, които водят курсовете във вашите школи.";
+}
+
+@section Actions {
+    <a class="btn btn-gradient" asp-action="Create" asp-route-schoolId="@Model.SchoolId"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Нов инструктор</a>
+}
+
+<partial name="_SchoolFilter" model="(Model.Schools, Model.SchoolId)" />
+
+@if (Model.Instructors.Count == 0)
+{
+    <div class="card empty-state">
+        <i class="bi bi-person-badge" aria-hidden="true"></i>
+        <p class="mb-3">Няма добавени инструктори.</p>
+        <div><a class="btn btn-gradient" asp-action="Create" asp-route-schoolId="@Model.SchoolId">Добави инструктор</a></div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr><th scope="col">Инструктор</th><th scope="col">Школа</th><th scope="col">Курсове</th><th scope="col" class="text-end">Действия</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model.Instructors)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (!string.IsNullOrWhiteSpace(i.PhotoUrl))
+                                    {
+                                        <img src="@i.PhotoUrl" alt="" class="avatar object-fit-cover" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="avatar" aria-hidden="true">@Display.Initials(i.FullName)</span>
+                                    }
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold">@i.FullName</div>
+                                        @if (!string.IsNullOrWhiteSpace(i.Bio))
+                                        {
+                                            <div class="small text-muted text-truncate bio-preview">@i.Bio</div>
+                                        }
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@i.SchoolName</td>
+                            <td>@i.CourseCount</td>
+                            <td class="text-end text-nowrap">
+                                <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@i.Id" aria-label="Редактирай @i.FullName"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+                                <form asp-action="Delete" asp-route-id="@i.Id" method="post" class="d-inline" data-confirm="Да изтрием ли инструктора @i.FullName?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" disabled="@(i.CourseCount > 0)"
+                                            title="@(i.CourseCount > 0 ? "Инструкторът води курсове и не може да бъде изтрит" : "Изтрий")" aria-label="Изтрий @i.FullName">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

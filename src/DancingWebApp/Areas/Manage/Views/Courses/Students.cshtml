@@ -1,0 +1,33 @@
+@model CourseStudentsViewModel
+@{
+    ViewData["Title"] = "Курсисти и заявки";
+    ViewData["Subtitle"] = "Одобрявайте или отказвайте заявките за курса.";
+    var returnUrl = Url.Action("Students", new { id = Model.Course.Id })!;
+    var approved = Model.Requests.Where(r => r.Status == EnrollmentStatus.Approved).ToList();
+    var pending = Model.Requests.Where(r => r.Status == EnrollmentStatus.Pending).ToList();
+    var other = Model.Requests.Where(r => r.Status is EnrollmentStatus.Rejected or EnrollmentStatus.Cancelled).ToList();
+}
+
+@section Actions {
+    <a class="btn btn-soft" asp-action="Index" asp-route-schoolId="@Model.Course.SchoolId"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Към курсовете</a>
+}
+
+<partial name="_CourseHeader" model="Model.Course" />
+
+<div class="card mb-4">
+    <div class="card-header py-3"><i class="bi bi-hourglass-split me-2 text-warning" aria-hidden="true"></i>Чакащи заявки (@pending.Count)</div>
+    <partial name="_RequestsTable" model="((IReadOnlyList<EnrollmentRequestItem>)pending, false, returnUrl)" />
+</div>
+
+<div class="card mb-4">
+    <div class="card-header py-3"><i class="bi bi-check2-circle me-2 text-success" aria-hidden="true"></i>Записани курсисти (@approved.Count от @Model.Course.Capacity)</div>
+    <partial name="_RequestsTable" model="((IReadOnlyList<EnrollmentRequestItem>)approved, false, returnUrl)" />
+</div>
+
+@if (other.Count > 0)
+{
+    <div class="card">
+        <div class="card-header py-3"><i class="bi bi-clock-history me-2 text-muted" aria-hidden="true"></i>Отказани и отменени (@other.Count)</div>
+        <partial name="_RequestsTable" model="((IReadOnlyList<EnrollmentRequestItem>)other, false, returnUrl)" />
+    </div>
+}

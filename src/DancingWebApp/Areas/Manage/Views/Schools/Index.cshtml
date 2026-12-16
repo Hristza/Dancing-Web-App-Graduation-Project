@@ -1,0 +1,62 @@
+@model IReadOnlyList<ManagedSchoolItem>
+@{
+    ViewData["Title"] = "Школи";
+    ViewData["Subtitle"] = "Данни за школите, инструктори, курсове и заявки.";
+    var isAdmin = User.IsInRole(AppRoles.Administrator);
+}
+
+@section Actions {
+    <a class="btn btn-gradient" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Нова школа</a>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="card empty-state">
+        <i class="bi bi-buildings" aria-hidden="true"></i>
+        <p class="mb-3">Нямате школи. Създайте първата си школа, за да публикувате курсове.</p>
+        <div><a class="btn btn-gradient" asp-action="Create">Създай школа</a></div>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-lg-2 g-4">
+        @foreach (var school in Model)
+        {
+            <div class="col">
+                <article class="card h-100 p-4">
+                    <div class="d-flex gap-3 align-items-start mb-3">
+                        <partial name="_SchoolLogo" model="(school.Name, school.LogoUrl, false)" />
+                        <div class="flex-grow-1 min-w-0">
+                            <h2 class="h5 mb-1">@school.Name</h2>
+                            <div class="small text-muted"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>@school.City</div>
+                            @if (isAdmin)
+                            {
+                                <div class="small text-muted"><i class="bi bi-person me-1" aria-hidden="true"></i>Управител: @school.ManagerName (@school.ManagerEmail)</div>
+                            }
+                        </div>
+                        <a class="btn btn-sm btn-soft" asp-area="" asp-controller="Schools" asp-action="Details" asp-route-id="@school.Id" title="Публична страница" aria-label="Публична страница на @school.Name"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+                    </div>
+                    <div class="row row-cols-2 row-cols-sm-4 g-2 text-center mb-3">
+                        <div class="col"><div class="border rounded-3 py-2"><div class="fw-bold">@school.ActiveCourseCount<span class="text-muted fw-normal">/@school.CourseCount</span></div><div class="small text-muted">курса</div></div></div>
+                        <div class="col"><div class="border rounded-3 py-2"><div class="fw-bold">@school.InstructorCount</div><div class="small text-muted">инструктори</div></div></div>
+                        <div class="col"><div class="border rounded-3 py-2"><div class="fw-bold">@school.ApprovedCount</div><div class="small text-muted">курсисти</div></div></div>
+                        <div class="col"><div class="border rounded-3 py-2 @(school.PendingCount > 0 ? "border-warning" : "")"><div class="fw-bold">@school.PendingCount</div><div class="small text-muted">чакащи</div></div></div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 mt-auto">
+                        <a class="btn btn-sm btn-soft" asp-action="Edit" asp-route-id="@school.Id"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Редактирай</a>
+                        <a class="btn btn-sm btn-soft" asp-controller="Instructors" asp-action="Index" asp-route-schoolId="@school.Id"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Инструктори</a>
+                        <a class="btn btn-sm btn-soft" asp-controller="Courses" asp-action="Index" asp-route-schoolId="@school.Id"><i class="bi bi-calendar2-week me-1" aria-hidden="true"></i>Курсове</a>
+                        <a class="btn btn-sm btn-soft" asp-controller="Enrollments" asp-action="Index" asp-route-schoolId="@school.Id"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Заявки</a>
+                        @if (isAdmin)
+                        {
+                            <form asp-action="Delete" asp-route-id="@school.Id" method="post" class="ms-auto"
+                                  data-confirm="Изтриването на „@school.Name“ ще премахне и всички курсове, инструктори и записвания на школата. Продължаване?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1" aria-hidden="true"></i>Изтрий</button>
+                            </form>
+                        }
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

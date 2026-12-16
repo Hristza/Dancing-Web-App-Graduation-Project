@@ -1,0 +1,24 @@
+@model ManageCourseItem
+@{
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string name) => string.Equals(action, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<div class="card p-3 mb-4 @Display.StyleColorClass(Model.StyleId)">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <span class="style-icon @Display.StyleColorClass(Model.StyleId)"><i class="bi @Display.StyleIcon(Model.StyleName)" aria-hidden="true"></i></span>
+        <div class="flex-grow-1 min-w-0">
+            <div class="fw-bold">@Model.Title @if (!Model.IsActive) { <span class="badge text-bg-secondary ms-1">Неактивен</span> }</div>
+            <div class="small text-muted">@Model.SchoolName · @Model.StyleName · @Display.Level(Model.Level) · @Model.InstructorName · @Display.Price(Model.MonthlyPrice)/месец</div>
+        </div>
+        <div class="text-center px-2">
+            <div class="fw-bold @(Model.ApprovedCount >= Model.Capacity ? "text-danger" : "")">@Model.ApprovedCount/@Model.Capacity</div>
+            <div class="small text-muted">места</div>
+        </div>
+    </div>
+    <nav class="nav area-nav mt-3" aria-label="Курс">
+        <a class="nav-link @Active("Schedule")" asp-action="Schedule" asp-route-id="@Model.Id"><i class="bi bi-calendar-week me-1" aria-hidden="true"></i>График</a>
+        <a class="nav-link @Active("Students")" asp-action="Students" asp-route-id="@Model.Id"><i class="bi bi-people me-1" aria-hidden="true"></i>Курсисти@(Model.PendingCount > 0 ? $" ({Model.PendingCount} чакащи)" : "")</a>
+        <a class="nav-link" asp-action="Edit" asp-route-id="@Model.Id"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Редакция</a>
+        <a class="nav-link" asp-area="" asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id"><i class="bi bi-eye me-1" aria-hidden="true"></i>Публична страница</a>
+    </nav>
+</div>

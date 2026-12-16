@@ -1,0 +1,62 @@
+@model ManageDashboardViewModel
+@{
+    ViewData["Title"] = "Табло";
+    ViewData["Subtitle"] = User.IsInRole(AppRoles.Administrator)
+        ? "Като администратор виждате всички школи в платформата."
+        : "Преглед на вашите школи, курсове и заявки.";
+    var returnUrl = Url.Action("Index")!;
+}
+
+@section Actions {
+    <a class="btn btn-soft" asp-controller="Courses" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Нов курс</a>
+    <a class="btn btn-gradient" asp-controller="Enrollments" asp-action="Index"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Заявки</a>
+}
+
+@if (Model.Schools.Count == 0)
+{
+    <div class="card empty-state">
+        <i class="bi bi-buildings" aria-hidden="true"></i>
+        <p class="mb-3">Все още нямате школа в DanceHub.</p>
+        <div><a class="btn btn-gradient" asp-controller="Schools" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Създай школа</a></div>
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+        <div class="col"><a class="card kpi kpi-amber card-hover text-reset h-100" asp-controller="Enrollments" asp-action="Index"><span class="kpi-icon"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span><div><div class="value">@Model.PendingCount</div><div class="label">@(Model.PendingCount == 1 ? "чакаща заявка" : "чакащи заявки")</div></div></a></div>
+        <div class="col"><div class="card kpi kpi-green h-100"><span class="kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></span><div><div class="value">@Model.ApprovedCount</div><div class="label">@(Model.ApprovedCount == 1 ? "записан курсист" : "записани курсисти")</div></div></div></div>
+        <div class="col"><a class="card kpi kpi-violet card-hover text-reset h-100" asp-controller="Courses" asp-action="Index"><span class="kpi-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span><div><div class="value">@Model.ActiveCourseCount</div><div class="label">@(Model.ActiveCourseCount == 1 ? "активен курс" : "активни курса")</div></div></a></div>
+        <div class="col"><a class="card kpi kpi-pink card-hover text-reset h-100" asp-controller="Instructors" asp-action="Index"><span class="kpi-icon"><i class="bi bi-person-badge" aria-hidden="true"></i></span><div><div class="value">@Model.InstructorCount</div><div class="label">@(Model.InstructorCount == 1 ? "инструктор" : "инструктори")</div></div></a></div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center py-3">
+            <span><i class="bi bi-inbox me-2 text-primary" aria-hidden="true"></i>Последни чакащи заявки</span>
+            <a asp-controller="Enrollments" asp-action="Index" class="small fw-semibold">Всички заявки</a>
+        </div>
+        <partial name="_RequestsTable" model="(Model.LatestPending, true, returnUrl)" />
+    </div>
+
+    <div class="section-title">
+        <h2 class="h5 mb-0">@(Model.Schools.Count == 1 ? "Моята школа" : "Школи")</h2>
+        <a asp-controller="Schools" asp-action="Index" class="small fw-semibold">Управление на школите</a>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        @foreach (var school in Model.Schools)
+        {
+            <div class="col">
+                <div class="card h-100 p-3 d-flex flex-row align-items-center gap-3">
+                    <partial name="_SchoolLogo" model="(school.Name, school.LogoUrl, false)" />
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="fw-semibold text-truncate">@school.Name</div>
+                        <div class="small text-muted">@school.City · @Display.Plural(school.ActiveCourseCount, "активен курс", "активни курса")</div>
+                    </div>
+                    @if (school.PendingCount > 0)
+                    {
+                        <a class="badge rounded-pill text-bg-warning" asp-controller="Enrollments" asp-action="Index" asp-route-schoolId="@school.Id" title="Чакащи заявки">@school.PendingCount</a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
