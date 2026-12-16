@@ -17,7 +17,7 @@ namespace DancingWebApp.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.4")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -42,10 +42,12 @@ namespace DancingWebApp.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("FirstName")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("LastName")
+                        .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
@@ -109,6 +111,9 @@ namespace DancingWebApp.Data.Migrations
                     b.Property<int>("Capacity")
                         .HasColumnType("int");
 
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("DanceSchoolId")
                         .HasColumnType("int");
 
@@ -146,7 +151,12 @@ namespace DancingWebApp.Data.Migrations
 
                     b.HasIndex("InstructorId");
 
-                    b.ToTable("Courses");
+                    b.ToTable("Courses", t =>
+                        {
+                            t.HasCheckConstraint("CK_Courses_Capacity", "Capacity >= 1 AND Capacity <= 200");
+
+                            t.HasCheckConstraint("CK_Courses_MonthlyPrice", "MonthlyPrice >= 0");
+                        });
                 });
 
             modelBuilder.Entity("DancingWebApp.Data.Entities.CourseSession", b =>
@@ -173,7 +183,10 @@ namespace DancingWebApp.Data.Migrations
 
                     b.HasIndex("CourseId");
 
-                    b.ToTable("CourseSessions");
+                    b.ToTable("CourseSessions", t =>
+                        {
+                            t.HasCheckConstraint("CK_CourseSessions_Time", "EndTime > StartTime");
+                        });
                 });
 
             modelBuilder.Entity("DancingWebApp.Data.Entities.DanceSchool", b =>
@@ -224,6 +237,8 @@ namespace DancingWebApp.Data.Migrations
                         .HasColumnType("nvarchar(20)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("City");
 
                     b.HasIndex("ManagerId");
 
@@ -310,12 +325,19 @@ namespace DancingWebApp.Data.Migrations
                     b.Property<DateTime>("EnrolledOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Message")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("Status")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("StatusChangedOn")
+                        .HasColumnType("datetime2");
+
                     b.HasKey("StudentId", "CourseId");
 
-                    b.HasIndex("CourseId");
+                    b.HasIndex("CourseId", "Status");
 
                     b.ToTable("Enrollments");
                 });
