@@ -1,0 +1,85 @@
+@model AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Табло";
+    ViewData["Subtitle"] = "Обобщена информация за цялата платформа.";
+    var maxApproved = Math.Max(1, Model.EnrollmentsByStyle.Select(s => s.ApprovedCount).DefaultIfEmpty(0).Max());
+    var statuses = new[] { EnrollmentStatus.Pending, EnrollmentStatus.Approved, EnrollmentStatus.Rejected, EnrollmentStatus.Cancelled };
+}
+
+<div class="row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4">
+    <div class="col"><a class="card kpi kpi-violet card-hover text-reset h-100" asp-controller="Users" asp-action="Index"><span class="kpi-icon"><i class="bi bi-people" aria-hidden="true"></i></span><div><div class="value">@Model.UserCount</div><div class="label">@(Model.UserCount == 1 ? "потребител" : "потребители")</div></div></a></div>
+    <div class="col"><a class="card kpi kpi-pink card-hover text-reset h-100" asp-area="Manage" asp-controller="Schools" asp-action="Index"><span class="kpi-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span><div><div class="value">@Model.SchoolCount</div><div class="label">@(Model.SchoolCount == 1 ? "школа" : "школи")</div></div></a></div>
+    <div class="col"><a class="card kpi kpi-blue card-hover text-reset h-100" asp-area="Manage" asp-controller="Courses" asp-action="Index"><span class="kpi-icon"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span><div><div class="value">@Model.ActiveCourseCount<span class="fs-6 text-muted">/@Model.CourseCount</span></div><div class="label">активни курса</div></div></a></div>
+    <div class="col"><a class="card kpi kpi-green card-hover text-reset h-100" asp-area="Manage" asp-controller="Enrollments" asp-action="Index" asp-route-all="true"><span class="kpi-icon"><i class="bi bi-journal-check" aria-hidden="true"></i></span><div><div class="value">@Model.EnrollmentCount</div><div class="label">@(Model.EnrollmentCount == 1 ? "записване" : "записвания")</div></div></a></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header py-3"><i class="bi bi-bar-chart me-2 text-primary" aria-hidden="true"></i>Одобрени курсисти по стил</div>
+            <div class="card-body">
+                @foreach (var style in Model.EnrollmentsByStyle)
+                {
+                    var percent = style.ApprovedCount * 100 / maxApproved;
+                    <div class="mb-3 @Display.StyleColorClass(style.StyleId)">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-semibold">@style.Name</span>
+                            <span class="text-muted">@Display.Plural(style.ApprovedCount, "курсист", "курсисти") · @Display.Plural(style.CourseCount, "курс", "курса")</span>
+                        </div>
+                        <div class="spots-bar style-bar" role="img" aria-label="@style.Name: @style.ApprovedCount одобрени курсисти">
+                            <span style="width: @(percent)%"></span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header py-3"><i class="bi bi-person-gear me-2 text-primary" aria-hidden="true"></i>Роли</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between"><a asp-controller="Users" asp-action="Index" asp-route-role="@AppRoles.Student">Курсисти</a><span class="fw-bold">@Model.StudentCount</span></li>
+                <li class="list-group-item d-flex justify-content-between"><a asp-controller="Users" asp-action="Index" asp-route-role="@AppRoles.SchoolManager">Управители на школи</a><span class="fw-bold">@Model.ManagerCount</span></li>
+                <li class="list-group-item d-flex justify-content-between"><a asp-controller="Users" asp-action="Index" asp-route-role="@AppRoles.Administrator">Администратори</a><span class="fw-bold">@Model.AdminCount</span></li>
+            </ul>
+        </div>
+        <div class="card">
+            <div class="card-header py-3"><i class="bi bi-journal-check me-2 text-primary" aria-hidden="true"></i>Записвания по статус</div>
+            <ul class="list-group list-group-flush">
+                @foreach (var status in statuses)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><span class="badge @Display.StatusBadgeClass(status) me-2"><i class="bi @Display.StatusIcon(status)" aria-hidden="true"></i></span>@Display.Status(status)</span>
+                        <span class="fw-bold">@Model.Count(status)</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header py-3 d-flex justify-content-between">
+                <span><i class="bi bi-person-plus me-2 text-primary" aria-hidden="true"></i>Нови потребители</span>
+                <a asp-controller="Users" asp-action="Index" class="small fw-semibold">Всички</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th scope="col">Потребител</th><th scope="col">Роля</th><th scope="col">Регистриран</th></tr></thead>
+                    <tbody>
+                        @foreach (var user in Model.NewestUsers)
+                        {
+                            <tr>
+                                <td class="cell-person">
+                                    <div class="fw-semibold">@user.FullName</div>
+                                    <div class="small text-muted">@user.Email</div>
+                                </td>
+                                <td>@string.Join(", ", user.Roles.Select(AppRoles.DisplayName))</td>
+                                <td class="small text-muted text-nowrap">@Display.LocalDateTime(user.RegisteredOn)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

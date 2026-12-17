@@ -1,0 +1,34 @@
+@{
+    Layout = "_Layout";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    string? Current(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+<div class="container">
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <div class="eyebrow">Админ панел</div>
+            <h1>@ViewData["Title"]</h1>
+            @if (ViewData["Subtitle"] is string subtitle)
+            {
+                <p class="text-muted mb-0">@subtitle</p>
+            }
+        </div>
+        @if (IsSectionDefined("Actions"))
+        {
+            <div class="d-flex flex-wrap gap-2">@RenderSection("Actions")</div>
+        }
+    </div>
+    <nav class="nav area-nav mb-4" aria-label="Админ панел">
+        <a class="nav-link @Active("Home")" aria-current="@Current("Home")" asp-area="Admin" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Табло</a>
+        <a class="nav-link @Active("Users")" aria-current="@Current("Users")" asp-area="Admin" asp-controller="Users" asp-action="Index"><i class="bi bi-people me-1" aria-hidden="true"></i>Потребители</a>
+        <a class="nav-link @Active("Styles")" aria-current="@Current("Styles")" asp-area="Admin" asp-controller="Styles" asp-action="Index"><i class="bi bi-stars me-1" aria-hidden="true"></i>Танцови стилове</a>
+        <a class="nav-link" asp-area="Manage" asp-controller="Schools" asp-action="Index"><i class="bi bi-buildings me-1" aria-hidden="true"></i>Школи</a>
+        <a class="nav-link" href="/openapi/v1.json"><i class="bi bi-braces me-1" aria-hidden="true"></i>REST API</a>
+    </nav>
+    @RenderBody()
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

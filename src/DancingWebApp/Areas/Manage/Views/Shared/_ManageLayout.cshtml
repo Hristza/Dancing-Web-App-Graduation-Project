@@ -1,0 +1,34 @@
+@{
+    Layout = "_Layout";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    string? Current(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
+<div class="container">
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <div class="eyebrow">Управление на школи</div>
+            <h1>@ViewData["Title"]</h1>
+            @if (ViewData["Subtitle"] is string subtitle)
+            {
+                <p class="text-muted mb-0">@subtitle</p>
+            }
+        </div>
+        @if (IsSectionDefined("Actions"))
+        {
+            <div class="d-flex flex-wrap gap-2">@RenderSection("Actions")</div>
+        }
+    </div>
+    <nav class="nav area-nav mb-4" aria-label="Раздел „Управление“">
+        <a class="nav-link @Active("Home")" aria-current="@Current("Home")" asp-area="Manage" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Табло</a>
+        <a class="nav-link @Active("Schools")" aria-current="@Current("Schools")" asp-area="Manage" asp-controller="Schools" asp-action="Index"><i class="bi bi-buildings me-1" aria-hidden="true"></i>Школи</a>
+        <a class="nav-link @Active("Instructors")" aria-current="@Current("Instructors")" asp-area="Manage" asp-controller="Instructors" asp-action="Index"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Инструктори</a>
+        <a class="nav-link @Active("Courses")" aria-current="@Current("Courses")" asp-area="Manage" asp-controller="Courses" asp-action="Index"><i class="bi bi-calendar2-week me-1" aria-hidden="true"></i>Курсове</a>
+        <a class="nav-link @Active("Enrollments")" aria-current="@Current("Enrollments")" asp-area="Manage" asp-controller="Enrollments" asp-action="Index"><i class="bi bi-inbox me-1" aria-hidden="true"></i>Заявки<vc:pending-requests></vc:pending-requests></a>
+    </nav>
+    @RenderBody()
+</div>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

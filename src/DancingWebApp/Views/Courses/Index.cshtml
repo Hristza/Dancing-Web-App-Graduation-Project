@@ -1,0 +1,188 @@
+@model CourseIndexViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Курсове";
+    var f = Model.Filter;
+    var result = Model.Result;
+
+    Dictionary<string, string?> RouteFor(int page) => new()
+    {
+        ["Search"] = string.IsNullOrWhiteSpace(f.Search) ? null : f.Search,
+        ["City"] = string.IsNullOrWhiteSpace(f.City) ? null : f.City,
+        ["StyleId"] = f.StyleId?.ToString(CultureInfo.InvariantCulture),
+        ["Level"] = f.Level?.ToString(),
+        ["MaxPrice"] = f.MaxPrice?.ToString(CultureInfo.InvariantCulture),
+        ["SchoolId"] = f.SchoolId?.ToString(CultureInfo.InvariantCulture),
+        ["Day"] = f.Day?.ToString(),
+        ["OnlyAvailable"] = f.OnlyAvailable ? "true" : null,
+        ["Sort"] = f.Sort == CourseSort.Title ? null : f.Sort.ToString(),
+        ["Page"] = page > 1 ? page.ToString(CultureInfo.InvariantCulture) : null
+    };
+
+    var levels = Enum.GetValues<SkillLevel>();
+    var firstItem = result.TotalCount == 0 ? 0 : (result.Page - 1) * result.PageSize + 1;
+    var lastItem = Math.Min(result.TotalCount, result.Page * result.PageSize);
+}
+
+<div class="container">
+    <div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <div class="eyebrow">Каталог</div>
+            <h1>Курсове по танци</h1>
+            <p class="text-muted mb-0">Намерете група по стил, град, ниво, ден и цена.</p>
+        </div>
+        <button class="btn btn-soft d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#filters" aria-expanded="false" aria-controls="filters">
+            <i class="bi bi-funnel me-1" aria-hidden="true"></i>Филтри
+        </button>
+    </div>
+
+    <div class="row g-4">
+        <aside class="col-lg-3">
+            <div class="collapse d-lg-block" id="filters">
+                <form id="filter-form" class="card filter-card p-3" method="get" asp-action="Index" role="search" aria-label="Филтри за курсове" data-clean-query>
+                    <div class="mb-3">
+                        <label for="f-search" class="form-label">Търсене</label>
+                        <input id="f-search" name="Search" value="@f.Search" class="form-control" placeholder="Курс, школа, инструктор" maxlength="100" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="f-style" class="form-label">Стил</label>
+                        <select id="f-style" name="StyleId" class="form-select">
+                            <option value="">Всички</option>
+                            @foreach (var style in Model.Styles)
+                            {
+                                <option value="@style.Id" selected="@(f.StyleId == style.Id)">@style.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="f-city" class="form-label">Град</label>
+                        <select id="f-city" name="City" class="form-select">
+                            <option value="">Всички</option>
+                            @foreach (var city in Model.Cities)
+                            {
+                                <option value="@city" selected="@(f.City == city)">@city</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="f-school" class="form-label">Школа</label>
+                        <select id="f-school" name="SchoolId" class="form-select">
+                            <option value="">Всички</option>
+                            @foreach (var school in Model.Schools)
+                            {
+                                <option value="@school.Id" selected="@(f.SchoolId == school.Id)">@school.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="f-level" class="form-label">Ниво</label>
+                        <select id="f-level" name="Level" class="form-select">
+                            <option value="">Всяко ниво</option>
+                            @foreach (var level in levels.Where(l => l != SkillLevel.AllLevels))
+                            {
+                                <option value="@level" selected="@(f.Level == level)">@Display.Level(level)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="f-day" class="form-label">Ден</label>
+                        <select id="f-day" name="Day" class="form-select">
+                            <option value="">Всеки ден</option>
+                            @foreach (var day in Display.WeekDays)
+                            {
+                                <option value="@day" selected="@(f.Day == day)">@Display.DayName(day)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="f-price" class="form-label">Цена до (€ / месец)</label>
+                        <input id="f-price" name="MaxPrice" type="number" min="0" step="1" inputmode="decimal"
+                               value="@f.MaxPrice?.ToString("0.##", CultureInfo.InvariantCulture)" class="form-control" placeholder="без ограничение" />
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" role="switch" id="f-available" name="OnlyAvailable" value="true" checked="@f.OnlyAvailable" />
+                        <label class="form-check-label" for="f-available">Само със свободни места</label>
+                    </div>
+                    @if (f.Sort != CourseSort.Title)
+                    {
+                        <input type="hidden" name="Sort" value="@f.Sort" />
+                    }
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-gradient"><i class="bi bi-funnel me-1" aria-hidden="true"></i>Приложи</button>
+                        @if (f.HasCriteria)
+                        {
+                            <a asp-action="Index" class="btn btn-link text-decoration-none">Изчисти филтрите</a>
+                        }
+                    </div>
+                </form>
+            </div>
+        </aside>
+
+        <section class="col-lg-9" aria-live="polite">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="text-muted">
+                    @if (result.TotalCount == 0)
+                    {
+                        <span>Няма намерени курсове</span>
+                    }
+                    else
+                    {
+                        <span>Показани <strong>@firstItem–@lastItem</strong> от <strong>@result.TotalCount</strong> @(result.TotalCount == 1 ? "курс" : "курса")</span>
+                    }
+                </div>
+                <form method="get" asp-action="Index" class="d-flex align-items-center gap-2">
+                    @foreach (var pair in RouteFor(1).Where(p => p.Key is not "Sort" and not "Page" && p.Value is not null))
+                    {
+                        <input type="hidden" name="@pair.Key" value="@pair.Value" />
+                    }
+                    <label for="sort" class="small text-muted text-nowrap">Подреди по</label>
+                    <select id="sort" name="Sort" class="form-select form-select-sm" data-autosubmit>
+                        <option value="Title" selected="@(f.Sort == CourseSort.Title)">Име</option>
+                        <option value="PriceAscending" selected="@(f.Sort == CourseSort.PriceAscending)">Цена ↑</option>
+                        <option value="PriceDescending" selected="@(f.Sort == CourseSort.PriceDescending)">Цена ↓</option>
+                        <option value="Newest" selected="@(f.Sort == CourseSort.Newest)">Най-нови</option>
+                    </select>
+                    <noscript><button type="submit" class="btn btn-sm btn-soft">OK</button></noscript>
+                </form>
+            </div>
+
+            @if (result.Items.Count == 0)
+            {
+                <div class="card empty-state">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <p class="mb-3">Не открихме курсове по зададените критерии.</p>
+                    <div><a asp-action="Index" class="btn btn-soft">Покажи всички курсове</a></div>
+                </div>
+            }
+            else
+            {
+                <div class="row row-cols-1 row-cols-md-2 row-cols-xxl-3 g-4">
+                    @foreach (var course in result.Items)
+                    {
+                        <div class="col"><partial name="_CourseCard" model="course" /></div>
+                    }
+                </div>
+
+                @if (result.TotalPages > 1)
+                {
+                    <nav class="mt-4" aria-label="Страници">
+                        <ul class="pagination justify-content-center flex-wrap">
+                            <li class="page-item @(result.Page == 1 ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-all-route-data="RouteFor(result.Page - 1)" aria-label="Предишна"><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                            </li>
+                            @for (var p = 1; p <= result.TotalPages; p++)
+                            {
+                                <li class="page-item @(p == result.Page ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" asp-all-route-data="RouteFor(p)" aria-current="@(p == result.Page ? "page" : null)">@p</a>
+                                </li>
+                            }
+                            <li class="page-item @(result.Page == result.TotalPages ? "disabled" : "")">
+                                <a class="page-link" asp-action="Index" asp-all-route-data="RouteFor(result.Page + 1)" aria-label="Следваща"><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+        </section>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+@model SchoolFormModel
+@{
+    var isEdit = Model.Id.HasValue;
+    var isAdmin = User.IsInRole(AppRoles.Administrator);
+    ViewData["Title"] = isEdit ? "Редакция на школа" : "Нова школа";
+    ViewData["Subtitle"] = isEdit ? Model.Name : "Данните се показват публично в каталога.";
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2" role="alert"></div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" maxlength="100" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="5" maxlength="2000" data-maxlength-counter="#description-counter"></textarea>
+                        <div id="description-counter" class="form-text text-end"></div>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-5">
+                        <label asp-for="City" class="form-label"></label>
+                        <input asp-for="City" class="form-control" list="city-list" maxlength="60" autocomplete="off" />
+                        <datalist id="city-list">
+                            @foreach (var city in Model.Cities)
+                            {
+                                <option value="@city"></option>
+                            }
+                        </datalist>
+                        <span asp-validation-for="City" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-7">
+                        <label asp-for="Address" class="form-label"></label>
+                        <input asp-for="Address" class="form-control" maxlength="200" />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" maxlength="20" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" maxlength="100" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="LogoUrl" class="form-label"></label>
+                        <input asp-for="LogoUrl" class="form-control" placeholder="https://..." maxlength="500" />
+                        <div class="form-text">По желание. Без лого се показват инициалите на школата.</div>
+                        <span asp-validation-for="LogoUrl" class="text-danger"></span>
+                    </div>
+                    @if (isAdmin)
+                    {
+                        <div class="col-12">
+                            <label asp-for="ManagerId" class="form-label"></label>
+                            <select asp-for="ManagerId" asp-items="Model.Managers" class="form-select">
+                                <option value="">-- изберете управител --</option>
+                            </select>
+                            <div class="form-text">Ролята „Управител на школа“ се дава от <a asp-area="Admin" asp-controller="Users" asp-action="Index">Админ панел → Потребители</a>.</div>
+                            <span asp-validation-for="ManagerId" class="text-danger"></span>
+                        </div>
+                    }
+                </div>
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-gradient"><i class="bi bi-check2 me-1" aria-hidden="true"></i>@(isEdit ? "Запази промените" : "Създай школата")</button>
+                    <a class="btn btn-soft" asp-action="Index">Отказ</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card p-4">
+            <h2 class="h6 text-uppercase text-muted">Съвет</h2>
+            <p class="small mb-0">Напишете кратко и ясно описание: какви стилове предлагате, за каква възраст и ниво са групите и с какво се отличава школата. То се вижда в публичния профил.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

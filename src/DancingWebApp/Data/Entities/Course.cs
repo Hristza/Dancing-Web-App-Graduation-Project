@@ -20,10 +20,14 @@ public class Course
     [Range(0, 10000)]
     public decimal MonthlyPrice { get; set; }
 
+    // Максимален брой одобрени курсисти.
     [Range(1, 200)]
     public int Capacity { get; set; }
 
+    // Неактивен курс не се показва в каталога и не приема записвания.
     public bool IsActive { get; set; } = true;
+
+    public DateTime CreatedOn { get; set; } = DateTime.UtcNow;
 
     public int DanceSchoolId { get; set; }
     public DanceSchool DanceSchool { get; set; } = null!;
